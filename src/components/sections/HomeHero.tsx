@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getMotionTier, hasFinePointer } from "@/lib/motion";
@@ -11,12 +11,17 @@ import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HERO_TYPED_WORDS = ["Mahasiswa", "Universitas"] as const;
+
 export function HomeHero() {
+  const [typedWord, setTypedWord] = useState<string>(HERO_TYPED_WORDS[0]);
+
   const heroRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
   const waveRef = useRef<SVGSVGElement>(null);
   const logoStageRef = useRef<HTMLDivElement>(null);
   const logoFloatRef = useRef<HTMLDivElement>(null);
+  const caretRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const tier = getMotionTier();
@@ -339,6 +344,97 @@ export function HomeHero() {
     };
   }, []);
 
+  useEffect(() => {
+    const tier = getMotionTier();
+    if (tier === "minimal") {
+      if (caretRef.current) {
+        caretRef.current.style.display = "none";
+      }
+      return;
+    }
+
+    let wordIndex = 0;
+    let charCount = HERO_TYPED_WORDS[0].length;
+    let isDeleting = true;
+    let timerId: number | null = null;
+    let isInView = true;
+
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    const scheduleNext = (delayMs: number) => {
+      clearTimer();
+      if (!isInView || document.hidden) return;
+
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        const currentWord = HERO_TYPED_WORDS[wordIndex] ?? HERO_TYPED_WORDS[0];
+        let nextDelay = 110;
+
+        if (isDeleting) {
+          if (charCount > 0) {
+            charCount -= 1;
+            setTypedWord(currentWord.slice(0, charCount));
+            nextDelay = charCount === 0 ? 280 : 65;
+          } else {
+            isDeleting = false;
+            wordIndex = (wordIndex + 1) % HERO_TYPED_WORDS.length;
+            const nextWord = HERO_TYPED_WORDS[wordIndex] ?? HERO_TYPED_WORDS[0];
+            charCount = 1;
+            setTypedWord(nextWord.slice(0, 1));
+            nextDelay = 110;
+          }
+        } else if (charCount < currentWord.length) {
+          charCount += 1;
+          setTypedWord(currentWord.slice(0, charCount));
+          nextDelay = charCount === currentWord.length ? 2000 : 110;
+        } else {
+          isDeleting = true;
+          nextDelay = 65;
+        }
+
+        scheduleNext(nextDelay);
+      }, delayMs);
+    };
+
+    scheduleNext(1900);
+
+    let observer: IntersectionObserver | null = null;
+    if (heroRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isInView = entries[0]?.isIntersecting ?? true;
+          if (!isInView || document.hidden) {
+            clearTimer();
+          } else if (timerId === null) {
+            scheduleNext(450);
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(heroRef.current);
+    }
+
+    const onVisibility = () => {
+      if (!isInView || document.hidden) {
+        clearTimer();
+      } else if (timerId === null) {
+        scheduleNext(450);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      clearTimer();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   return (
     <section
       ref={heroRef}
@@ -400,12 +496,17 @@ export function HomeHero() {
                 <span className="hero-word-line hero-fade block">Eksekutif</span>
               </span>
               <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[10%]">
-                <span className="hero-word-line hero-fade relative inline-block px-1.5 font-extrabold">
+                <span className="sr-only">Mahasiswa</span>
+                <span
+                  aria-hidden="true"
+                  className="hero-word-line hero-fade relative inline-flex items-baseline px-1 pb-2.5 font-extrabold sm:pb-3"
+                >
+                  <span>{typedWord.length > 0 ? typedWord : "\u200B"}</span>
                   <span
-                    aria-hidden="true"
-                    className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"
+                    ref={caretRef}
+                    className="caret-blink bg-gold-500 ml-1 inline-block h-[0.82em] w-[3px] translate-y-[0.06em] rounded-full sm:w-[4px]"
                   />
-                  <span>Mahasiswa</span>
+                  <span className="hero-gold-sweep bg-gold-500 absolute right-0 bottom-0 left-0 h-[5px] rounded-full sm:h-[7px]" />
                 </span>
               </span>
             </h1>

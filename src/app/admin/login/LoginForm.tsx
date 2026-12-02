@@ -8,7 +8,7 @@ export function LoginForm() {
     <ActionForm
       action={loginAdminAction}
       submitLabel="Masuk ke Dashboard"
-      pendingLabel="Memeriksa..."
+      pendingLabel="Memeriksa akun..."
     >
       <div>
         <label htmlFor="login-email" className="text-label text-ink-muted block">
@@ -19,8 +19,9 @@ export function LoginForm() {
           name="email"
           type="email"
           autoComplete="email"
+          placeholder="admin@contoh.com"
           required
-          className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full rounded-sm border px-3 py-2 text-sm"
+          className="border-line bg-paper text-ink focus:border-navy-800 mt-1.5 min-h-[44px] w-full rounded-xl border px-3.5 py-2 text-sm focus:outline-none"
         />
       </div>
 
@@ -33,8 +34,9 @@ export function LoginForm() {
           name="password"
           type="password"
           autoComplete="current-password"
+          placeholder="Masukkan kata sandi"
           required
-          className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full rounded-sm border px-3 py-2 text-sm"
+          className="border-line bg-paper text-ink focus:border-navy-800 mt-1.5 min-h-[44px] w-full rounded-xl border px-3.5 py-2 text-sm focus:outline-none"
         />
       </div>
     </ActionForm>

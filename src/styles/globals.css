@@ -221,6 +221,24 @@
   animation: caret-blink 0.95s step-end infinite;
 }
 
+/* Peningkatan fokus & sudut halus elemen form di Dashboard Admin */
+[data-admin-workspace="true"] input:not([type="checkbox"]):not([type="radio"]),
+[data-admin-workspace="true"] textarea,
+[data-admin-workspace="true"] select {
+  border-radius: 10px;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+[data-admin-workspace="true"] input:not([type="checkbox"]):not([type="radio"]):focus,
+[data-admin-workspace="true"] textarea:focus,
+[data-admin-workspace="true"] select:focus {
+  outline: none;
+  border-color: var(--navy-800);
+  box-shadow: 0 0 0 3px rgba(19, 53, 90, 0.12);
+}
+
 /* Pre-paint Splash Screen Guard (mencegah FOUC saat JS belum siap atau sudah dilewati) */
 [data-splash-overlay] {
   display: none;

@@ -2,7 +2,12 @@ import { Trash2 } from "lucide-react";
 import { getDokumenList } from "@/lib/content";
 import { formatFileSizeKB, formatTanggalIndonesia } from "@/lib/format";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { createDokumenAction, deleteDokumenAction } from "@/app/admin/(panel)/dokumen/actions";
+import { AdminEditableRow } from "@/components/admin/AdminEditableRow";
+import {
+  createDokumenAction,
+  deleteDokumenAction,
+  updateDokumenAction,
+} from "@/app/admin/(panel)/dokumen/actions";
 
 export default async function AdminDokumenPage() {
   const { data: docs } = await getDokumenList();
@@ -11,14 +16,15 @@ export default async function AdminDokumenPage() {
     <div className="space-y-10">
       <div className="border-line border-b pb-5">
         <p className="text-label text-ink-muted">Transparansi</p>
-        <h1 className="text-h2 text-navy-950 mt-1 font-bold">Kelola Dokumen Publik</h1>
+        <h1 className="text-h2 font-display text-navy-950 mt-1 font-bold">Kelola Dokumen Publik</h1>
         <p className="text-ink-muted mt-2 text-sm">
-          Unggah berkas PDF resmi (AD/ART, SK, laporan kegiatan; maksimal 15 MB).
+          Unggah, perbarui keterangan, atau ganti berkas PDF resmi (AD/ART, SK, laporan kegiatan;
+          maksimal 15 MB).
         </p>
       </div>
 
-      <section className="border-line bg-paper-2 border p-5 sm:p-6">
-        <h2 className="text-h3 text-navy-950 mb-4 font-bold">Unggah Dokumen Baru</h2>
+      <section className="border-line bg-paper rounded-2xl border p-5 sm:p-6">
+        <h2 className="font-display text-navy-950 mb-4 text-xl font-bold">Unggah Dokumen Baru</h2>
         <ActionForm action={createDokumenAction} submitLabel="Unggah Dokumen">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -30,7 +36,7 @@ export default async function AdminDokumenPage() {
                 name="judul"
                 type="text"
                 required
-                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full rounded-sm border px-3 py-2 text-sm"
+                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
               />
             </div>
 
@@ -43,7 +49,7 @@ export default async function AdminDokumenPage() {
                 name="tanggal"
                 type="date"
                 required
-                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full rounded-sm border px-3 py-2 text-sm"
+                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
               />
             </div>
 
@@ -56,7 +62,7 @@ export default async function AdminDokumenPage() {
                 name="kategori"
                 type="text"
                 required
-                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full rounded-sm border px-3 py-2 text-sm"
+                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
               />
             </div>
 
@@ -70,7 +76,7 @@ export default async function AdminDokumenPage() {
                 type="file"
                 accept="application/pdf,.pdf"
                 required
-                className="border-line bg-paper text-ink mt-1.5 block min-h-[44px] w-full rounded-sm border p-2 text-xs"
+                className="border-line bg-paper-2 text-ink mt-1.5 block min-h-[44px] w-full border p-2 text-xs"
               />
             </div>
           </div>
@@ -78,38 +84,118 @@ export default async function AdminDokumenPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-h3 text-navy-950 font-bold">Daftar Dokumen ({docs.length})</h2>
+        <h2 className="font-display text-navy-950 text-xl font-bold">
+          Daftar Dokumen ({docs.length})
+        </h2>
         {docs.length === 0 ? (
           <p className="text-ink-muted text-sm">Belum ada dokumen publik diunggah.</p>
         ) : (
-          <ul className="divide-line border-line divide-y border-y">
+          <div className="space-y-3">
             {docs.map((doc) => (
-              <li
+              <AdminEditableRow
                 key={doc.id}
-                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="text-navy-700 font-mono text-xs uppercase">
-                    {doc.kategori} · {formatTanggalIndonesia(doc.tanggal)} ·{" "}
-                    {formatFileSizeKB(doc.ukuran_kb)}
-                  </p>
-                  <p className="font-display text-navy-950 mt-0.5 font-bold">{doc.judul}</p>
-                </div>
+                summary={
+                  <div>
+                    <p className="text-navy-800 text-xs font-semibold uppercase">
+                      {doc.kategori} · {formatTanggalIndonesia(doc.tanggal)} ·{" "}
+                      {formatFileSizeKB(doc.ukuran_kb)}
+                    </p>
+                    <p className="font-display text-navy-950 mt-1 text-base font-bold">
+                      {doc.judul}
+                    </p>
+                  </div>
+                }
+                deleteAction={
+                  <form action={deleteDokumenAction}>
+                    <input type="hidden" name="id" value={doc.id} />
+                    <input type="hidden" name="berkas_url" value={doc.berkas_url} />
+                    <button
+                      type="submit"
+                      className="border-line text-navy-800 hover:border-navy-950 hover:bg-navy-950 hover:text-paper inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Hapus</span>
+                    </button>
+                  </form>
+                }
+                editForm={
+                  <ActionForm action={updateDokumenAction} submitLabel="Simpan Perubahan">
+                    <input type="hidden" name="id" value={doc.id} />
+                    <input type="hidden" name="existing_berkas_url" value={doc.berkas_url} />
+                    <input type="hidden" name="existing_ukuran_kb" value={doc.ukuran_kb} />
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor={`edit-doc-judul-${doc.id}`}
+                          className="text-label text-ink-muted block"
+                        >
+                          Judul Dokumen
+                        </label>
+                        <input
+                          id={`edit-doc-judul-${doc.id}`}
+                          name="judul"
+                          type="text"
+                          required
+                          defaultValue={doc.judul}
+                          className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
+                        />
+                      </div>
 
-                <form action={deleteDokumenAction}>
-                  <input type="hidden" name="id" value={doc.id} />
-                  <input type="hidden" name="berkas_url" value={doc.berkas_url} />
-                  <button
-                    type="submit"
-                    className="border-line text-navy-800 hover:bg-navy-950 hover:text-paper inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-3 py-2 font-mono text-xs transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    <span>Hapus</span>
-                  </button>
-                </form>
-              </li>
+                      <div>
+                        <label
+                          htmlFor={`edit-doc-tanggal-${doc.id}`}
+                          className="text-label text-ink-muted block"
+                        >
+                          Tanggal Terbit
+                        </label>
+                        <input
+                          id={`edit-doc-tanggal-${doc.id}`}
+                          name="tanggal"
+                          type="date"
+                          required
+                          defaultValue={doc.tanggal}
+                          className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor={`edit-doc-kategori-${doc.id}`}
+                          className="text-label text-ink-muted block"
+                        >
+                          Kategori
+                        </label>
+                        <input
+                          id={`edit-doc-kategori-${doc.id}`}
+                          name="kategori"
+                          type="text"
+                          required
+                          defaultValue={doc.kategori}
+                          className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor={`edit-doc-file-${doc.id}`}
+                          className="text-label text-ink-muted block"
+                        >
+                          Ganti Berkas PDF (opsional, maks 15 MB)
+                        </label>
+                        <input
+                          id={`edit-doc-file-${doc.id}`}
+                          name="berkas"
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          className="border-line bg-paper text-ink mt-1.5 block min-h-[44px] w-full border p-2 text-xs"
+                        />
+                      </div>
+                    </div>
+                  </ActionForm>
+                }
+              />
             ))}
-          </ul>
+          </div>
         )}
       </section>
     </div>

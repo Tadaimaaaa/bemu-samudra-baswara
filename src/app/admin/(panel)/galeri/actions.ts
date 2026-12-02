@@ -56,6 +56,53 @@ export async function createAlbumAction(
   return { ok: true, message: `Album "${parsed.data.judul}" berhasil dibuat.` };
 }
 
+export async function updateAlbumAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  await requireAdminUser();
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { ok: false, message: "Koneksi Supabase belum tersedia." };
+  }
+
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) {
+    return { ok: false, message: "ID album tidak ditemukan." };
+  }
+
+  const parsed = galeriAlbumInputSchema.safeParse({
+    judul: formData.get("judul"),
+    tanggal: formData.get("tanggal"),
+    deskripsi: formData.get("deskripsi"),
+    urutan: formData.get("urutan") || 0,
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Data album tidak valid." };
+  }
+
+  const { error } = await supabase
+    .from("galeri_album")
+    .update({
+      judul: parsed.data.judul,
+      tanggal: parsed.data.tanggal,
+      deskripsi: parsed.data.deskripsi,
+      urutan: parsed.data.urutan,
+    })
+    .eq("id", id);
+
+  if (error) {
+    return { ok: false, message: `Gagal memperbarui album: ${error.message}` };
+  }
+
+  revalidatePath("/galeri");
+  revalidatePath("/admin");
+  revalidatePath("/admin/galeri");
+
+  return { ok: true, message: `Album "${parsed.data.judul}" berhasil diperbarui.` };
+}
+
 export async function uploadGaleriFotoAction(
   _prevState: ActionState,
   formData: FormData

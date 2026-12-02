@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { primaryNavItems } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site";
-import { Container } from "@/components/ui/Container";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
@@ -40,7 +39,7 @@ export function SiteHeader() {
           isScrolled ? "bg-paper border-line border-b" : "bg-paper/85"
         }`}
       >
-        <Container className="flex h-full items-center justify-between gap-4">
+        <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
           <Link
             href="/"
             className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 py-1"
@@ -106,7 +105,7 @@ export function SiteHeader() {
               <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
-        </Container>
+        </div>
       </header>
 
       <MobileMenu

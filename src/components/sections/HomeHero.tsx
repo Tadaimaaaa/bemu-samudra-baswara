@@ -300,7 +300,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
               </p>
             </div>
 
-            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.85rem,6.2vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.025em]">
+            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.85rem,6.2vw,5.75rem)] leading-[0.98] font-bold tracking-[-0.025em]">
               <span className="hero-scroll-left block overflow-hidden pb-1">
                 <span className="hero-word-line hero-fade block">Badan</span>
               </span>
@@ -308,7 +308,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
                 <span className="hero-word-line hero-fade block">Eksekutif</span>
               </span>
               <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[10%]">
-                <span className="hero-word-line hero-fade relative inline-block px-1.5 font-normal italic">
+                <span className="hero-word-line hero-fade relative inline-block px-1.5 font-extrabold">
                   <span
                     aria-hidden="true"
                     className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"

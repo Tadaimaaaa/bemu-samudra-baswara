@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import { siteConfig } from "@/lib/site";
@@ -8,11 +8,10 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 
-const newsreader = Newsreader({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: "variable",
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
@@ -40,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html
       lang="id"
-      className={`${newsreader.variable} ${jakarta.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
       <head>

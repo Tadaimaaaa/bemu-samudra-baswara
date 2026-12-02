@@ -28,7 +28,7 @@ export function CabinetLogoLockup({
         <p className={`font-display mt-4 text-2xl font-bold tracking-tight ${titleColor}`}>
           {siteConfig.shortName} {siteConfig.campus}
         </p>
-        <p className={`font-display mt-1 text-base font-medium italic ${subtitleColor}`}>
+        <p className={`font-display mt-1 text-base font-medium ${subtitleColor}`}>
           {siteConfig.cabinetName}
         </p>
         <span aria-hidden="true" className="bg-gold-500 mt-3 h-0.5 w-14" />
@@ -46,9 +46,7 @@ export function CabinetLogoLockup({
         <p className={`font-display text-lg font-bold tracking-tight sm:text-xl ${titleColor}`}>
           {siteConfig.shortName} {siteConfig.campus}
         </p>
-        <p
-          className={`font-display mt-0.5 text-sm font-medium italic sm:text-base ${subtitleColor}`}
-        >
+        <p className={`font-display mt-0.5 text-sm font-medium sm:text-base ${subtitleColor}`}>
           {siteConfig.cabinetName}
         </p>
         <p className={`mt-1 text-[11px] font-semibold tracking-[0.12em] uppercase ${metaColor}`}>

@@ -1,0 +1,201 @@
+import { z } from "zod";
+
+const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+const optionalTrimmedString = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((val) => (val && val.length > 0 ? val : null));
+
+const optionalUrlOrPath = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((val) => (val && val.length > 0 ? val : null));
+
+export const timelineItemSchema = z.object({
+  periode: z.string().trim().min(1).max(80),
+  judul: z.string().trim().min(1).max(160),
+  keterangan: z.string().trim().max(400).optional().default(""),
+});
+
+export const siteSettingsSchema = z.object({
+  id: z.number().int().default(1),
+  visi: optionalTrimmedString,
+  misi: z.array(z.string().trim().min(1)).default([]),
+  cerita_kabinet: optionalTrimmedString,
+  manifesto: optionalTrimmedString,
+  email_resmi: optionalTrimmedString,
+  alamat_sekretariat: optionalTrimmedString,
+  maps_url: optionalUrlOrPath,
+  jam_layanan: optionalTrimmedString,
+  timeline: z.array(timelineItemSchema).default([]),
+});
+
+export const pengurusSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().trim().min(1),
+  nama: z.string().trim().min(1),
+  jabatan: z.string().trim().min(1),
+  kementerian: optionalTrimmedString,
+  is_pimpinan: z.boolean().default(false),
+  foto_url: optionalUrlOrPath,
+  urutan: z.number().int().default(0),
+});
+
+export const programStatusSchema = z.enum(["direncanakan", "berjalan", "selesai"]);
+
+export const programSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().trim().min(1),
+  judul: z.string().trim().min(1),
+  kementerian: z.string().trim().min(1),
+  status: programStatusSchema,
+  tanggal_mulai: z.string().regex(isoDateRegex).nullish(),
+  tanggal_selesai: z.string().regex(isoDateRegex).nullish(),
+  ringkasan: z.string().trim().min(1).max(200),
+  konten: z.string().default(""),
+  penanggung_jawab: optionalTrimmedString,
+  gambar_url: optionalUrlOrPath,
+  unggulan: z.boolean().default(false),
+});
+
+export const kabarSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().trim().min(1),
+  judul: z.string().trim().min(1),
+  tanggal: z.string().regex(isoDateRegex),
+  kategori: z.string().trim().min(1),
+  ringkasan: z.string().trim().min(1),
+  konten: z.string().default(""),
+  gambar_url: optionalUrlOrPath,
+  penulis: optionalTrimmedString,
+  published: z.boolean().default(true),
+});
+
+export const galeriFotoSchema = z.object({
+  id: z.string().uuid(),
+  album_id: z.string().uuid(),
+  gambar_url: z.string().trim().min(1),
+  caption: z.string().trim().min(1),
+  urutan: z.number().int().default(0),
+});
+
+export const galeriAlbumSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().trim().min(1),
+  judul: z.string().trim().min(1),
+  tanggal: z.string().regex(isoDateRegex).nullish(),
+  deskripsi: optionalTrimmedString,
+  urutan: z.number().int().default(0),
+  galeri_foto: z.array(galeriFotoSchema).default([]),
+});
+
+export const dokumenSchema = z.object({
+  id: z.string().uuid(),
+  judul: z.string().trim().min(1),
+  tanggal: z.string().regex(isoDateRegex),
+  berkas_url: z.string().trim().min(1),
+  ukuran_kb: z.number().int().min(0),
+  kategori: z.string().trim().min(1),
+});
+
+// Skema input form Admin
+export const siteSettingsInputSchema = z.object({
+  visi: optionalTrimmedString,
+  misiRaw: z.string().optional().default(""),
+  cerita_kabinet: optionalTrimmedString,
+  manifesto: optionalTrimmedString,
+  email_resmi: z
+    .string()
+    .trim()
+    .email("Format email tidak valid.")
+    .or(z.literal(""))
+    .transform((v) => (v.length > 0 ? v : null)),
+  alamat_sekretariat: optionalTrimmedString,
+  maps_url: z
+    .string()
+    .trim()
+    .url("Tautan peta harus berupa URL valid (https://...).")
+    .or(z.literal(""))
+    .transform((v) => (v.length > 0 ? v : null)),
+  jam_layanan: optionalTrimmedString,
+  timelineRaw: z.string().optional().default(""),
+});
+
+export const pengurusInputSchema = z.object({
+  nama: z.string().trim().min(2, "Nama minimal 2 karakter.").max(120),
+  jabatan: z.string().trim().min(2, "Jabatan minimal 2 karakter.").max(120),
+  kementerian: optionalTrimmedString,
+  is_pimpinan: z.boolean().default(false),
+  urutan: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
+export const programInputSchema = z.object({
+  judul: z.string().trim().min(3, "Judul minimal 3 karakter.").max(140),
+  kementerian: z.string().trim().min(2, "Nama kementerian wajib diisi.").max(120),
+  status: programStatusSchema,
+  tanggal_mulai: z
+    .string()
+    .trim()
+    .regex(isoDateRegex, "Gunakan format YYYY-MM-DD.")
+    .or(z.literal(""))
+    .transform((v) => (v.length > 0 ? v : null)),
+  tanggal_selesai: z
+    .string()
+    .trim()
+    .regex(isoDateRegex, "Gunakan format YYYY-MM-DD.")
+    .or(z.literal(""))
+    .transform((v) => (v.length > 0 ? v : null)),
+  ringkasan: z
+    .string()
+    .trim()
+    .min(5, "Ringkasan minimal 5 karakter.")
+    .max(200, "Ringkasan maksimal 200 karakter."),
+  konten: z.string().trim().default(""),
+  penanggung_jawab: optionalTrimmedString,
+  unggulan: z.boolean().default(false),
+});
+
+export const kabarInputSchema = z.object({
+  judul: z.string().trim().min(3, "Judul berita minimal 3 karakter.").max(160),
+  tanggal: z.string().trim().regex(isoDateRegex, "Tanggal wajib berformat YYYY-MM-DD."),
+  kategori: z.string().trim().min(2, "Kategori wajib diisi.").max(60),
+  ringkasan: z.string().trim().min(5, "Ringkasan minimal 5 karakter.").max(320),
+  konten: z.string().trim().min(10, "Isi berita minimal 10 karakter."),
+  penulis: optionalTrimmedString,
+  published: z.boolean().default(true),
+});
+
+export const galeriAlbumInputSchema = z.object({
+  judul: z.string().trim().min(3, "Judul album minimal 3 karakter.").max(140),
+  tanggal: z
+    .string()
+    .trim()
+    .regex(isoDateRegex, "Gunakan format YYYY-MM-DD.")
+    .or(z.literal(""))
+    .transform((v) => (v.length > 0 ? v : null)),
+  deskripsi: optionalTrimmedString,
+  urutan: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
+export const galeriFotoInputSchema = z.object({
+  album_id: z.string().uuid("Pilih album yang valid."),
+  caption: z.string().trim().min(2, "Keterangan foto wajib diisi.").max(200),
+  urutan: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
+export const dokumenInputSchema = z.object({
+  judul: z.string().trim().min(3, "Judul dokumen minimal 3 karakter.").max(160),
+  tanggal: z.string().trim().regex(isoDateRegex, "Tanggal wajib berformat YYYY-MM-DD."),
+  kategori: z.string().trim().min(2, "Kategori wajib diisi.").max(80),
+});
+
+export type SiteSettings = z.infer<typeof siteSettingsSchema>;
+export type Pengurus = z.infer<typeof pengurusSchema>;
+export type Program = z.infer<typeof programSchema>;
+export type Kabar = z.infer<typeof kabarSchema>;
+export type GaleriFoto = z.infer<typeof galeriFotoSchema>;
+export type GaleriAlbum = z.infer<typeof galeriAlbumSchema>;
+export type Dokumen = z.infer<typeof dokumenSchema>;

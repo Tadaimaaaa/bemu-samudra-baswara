@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/site";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -45,11 +46,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     >
       <body className="flex min-h-screen flex-col">
         <SkipLink />
-        <SiteHeader />
-        <main id="konten-utama" tabIndex={-1} className="flex-1 focus:outline-none">
+        <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
           {children}
-        </main>
-        <SiteFooter />
+        </SiteChrome>
       </body>
     </html>
   );

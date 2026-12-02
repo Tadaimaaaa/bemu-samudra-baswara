@@ -45,70 +45,37 @@ interface TimingProfile {
   readonly curtainDur: number;
 }
 
-const INTRO_TIMING: TimingProfile = {
-  gelombangDur: 0.48,
+const SPLASH_TIMING: TimingProfile = {
+  gelombangDur: 0.62,
   skipAt: 0.4,
   skipDur: 0.25,
-  pilarAt: 0.34,
-  pilarDur: 0.42,
-  cahayaAt: 0.62,
-  cahayaDur: 0.45,
-  flickerAt: 0.95,
-  flickerDur: 0.14,
-  ringAt: 0.66,
-  ringInDur: 0.42,
-  ringOutAt: 0.98,
-  ringOutDur: 0.32,
-  lengkunganAt: 0.96,
-  lengkunganDur: 0.5,
-  lettersAt: 1.26,
+  pilarAt: 0.42,
+  pilarDur: 0.56,
+  cahayaAt: 0.78,
+  cahayaDur: 0.56,
+  flickerAt: 1.22,
+  flickerDur: 0.16,
+  ringAt: 0.82,
+  ringInDur: 0.48,
+  ringOutAt: 1.18,
+  ringOutDur: 0.34,
+  lengkunganAt: 1.12,
+  lengkunganDur: 0.58,
+  lettersAt: 1.45,
   lettersDur: 0.36,
-  lettersStagger: 0.055,
-  cabinetAt: 1.46,
+  lettersStagger: 0.06,
+  cabinetAt: 1.64,
   cabinetDur: 0.36,
-  lineAt: 1.6,
+  lineAt: 1.76,
   lineDur: 0.38,
-  fadeOutAt: 2.12,
-  fadeOutDur: 0.24,
+  fadeOutAt: 2.16,
+  fadeOutDur: 0.22,
   flipAt: 2.2,
-  flipDur: 0.52,
-  handoffAt: 2.7,
-  handoffDur: 0.12,
-  curtainAt: 2.68,
-  curtainDur: 0.54,
-};
-
-const TRANSITION_TIMING: TimingProfile = {
-  gelombangDur: 0.22,
-  skipAt: 0.4,
-  skipDur: 0.16,
-  pilarAt: 0.14,
-  pilarDur: 0.2,
-  cahayaAt: 0.26,
-  cahayaDur: 0.22,
-  flickerAt: 0.42,
-  flickerDur: 0.08,
-  ringAt: 0.28,
-  ringInDur: 0.22,
-  ringOutAt: 0.44,
-  ringOutDur: 0.18,
-  lengkunganAt: 0.36,
-  lengkunganDur: 0.22,
-  lettersAt: 0.46,
-  lettersDur: 0.18,
-  lettersStagger: 0.025,
-  cabinetAt: 0.54,
-  cabinetDur: 0.18,
-  lineAt: 0.58,
-  lineDur: 0.18,
-  fadeOutAt: 0.8,
-  fadeOutDur: 0.14,
-  flipAt: 0.84,
-  flipDur: 0.28,
-  handoffAt: 1.04,
-  handoffDur: 0.08,
-  curtainAt: 1.0,
-  curtainDur: 0.34,
+  flipDur: 0.44,
+  handoffAt: 2.6,
+  handoffDur: 0.1,
+  curtainAt: 2.54,
+  curtainDur: 0.46,
 };
 
 function markSplashSeen() {
@@ -232,7 +199,7 @@ export function SplashScreen() {
     window.addEventListener("keydown", onKeyDown);
 
     let cancelled = false;
-    const timing = mode === "intro" ? INTRO_TIMING : TRANSITION_TIMING;
+    const timing = SPLASH_TIMING;
 
     const readyPromise =
       mode === "intro" && typeof document.fonts !== "undefined"
@@ -333,7 +300,7 @@ export function SplashScreen() {
               rotation: 0,
               opacity: 1,
               duration: timing.cahayaDur,
-              ease: "back.out(1.6)",
+              ease: "back.out(1.4)",
             },
             timing.cahayaAt
           );

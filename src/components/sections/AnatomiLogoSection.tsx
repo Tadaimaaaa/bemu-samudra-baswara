@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
+import type { LogoPartGroup } from "@/components/logo/logoPaths";
 
-type LogoPartId = "gelombang" | "pilar" | "cahaya" | "lengkungan";
+type LogoPartId = LogoPartGroup;
 
 interface LogoElementSpec {
   readonly id: LogoPartId;
@@ -46,62 +48,6 @@ const LOGO_ELEMENTS: readonly LogoElementSpec[] = [
       "Menjadi penghubung seluruh elemen, menggambarkan kesatuan visi dan proses menuju tujuan bersama.",
   },
 ];
-
-function SchematicLogoDiagram({ activePart }: { activePart: LogoPartId }) {
-  const opacityFor = (part: LogoPartId) => (activePart === part ? 1 : 0.25);
-
-  return (
-    <svg
-      viewBox="0 0 280 280"
-      role="img"
-      aria-label="Diagram skematik empat elemen logo Kabinet Samudra Baswara"
-      className="h-56 w-56 sm:h-64 sm:w-64 lg:h-72 lg:w-72"
-    >
-      {/* 4. Lengkungan Keemasan */}
-      <g
-        data-part="lengkungan"
-        style={{ opacity: opacityFor("lengkungan"), transition: "opacity 300ms ease" }}
-      >
-        <path d="M52 104 A94 94 0 0 1 228 104 A82 82 0 0 0 52 104 Z" fill="var(--gold-500)" />
-      </g>
-
-      {/* 3. Cahaya Keemasan (bintang empat sudut) */}
-      <g
-        data-part="cahaya"
-        style={{ opacity: opacityFor("cahaya"), transition: "opacity 300ms ease" }}
-      >
-        <path
-          d="M140 46 L149 74 L177 83 L149 92 L140 120 L131 92 L103 83 L131 74 Z"
-          fill="var(--gold-500)"
-        />
-      </g>
-
-      {/* 2. Pilar Tegak di Bagian Tengah */}
-      <g
-        data-part="pilar"
-        style={{ opacity: opacityFor("pilar"), transition: "opacity 300ms ease" }}
-      >
-        <path d="M120 110 L134 102 L134 190 L120 176 Z" fill="var(--paper)" />
-        <path d="M160 110 L146 102 L146 190 L160 176 Z" fill="var(--paper)" />
-      </g>
-
-      {/* 1. Gelombang Samudra */}
-      <g
-        data-part="gelombang"
-        style={{ opacity: opacityFor("gelombang"), transition: "opacity 300ms ease" }}
-      >
-        <path
-          d="M58 148 C82 192 124 218 176 206 C198 201 218 186 226 168 C198 184 156 184 120 158 C94 140 76 138 58 148 Z"
-          fill="var(--paper)"
-        />
-        <path
-          d="M72 192 C104 226 168 232 214 196 C182 212 132 210 92 184 Z"
-          fill="var(--navy-300)"
-        />
-      </g>
-    </svg>
-  );
-}
 
 export function AnatomiLogoSection() {
   const [activePart, setActivePart] = useState<LogoPartId>("gelombang");
@@ -167,19 +113,22 @@ export function AnatomiLogoSection() {
                 Elemen {currentSpec.urutan} / 04
               </span>
               <span className="text-navy-300 font-mono text-[11px] uppercase">
-                Diagram Skematik
+                Simbol Resmi 11 Lapisan
               </span>
             </div>
 
             <div className="my-6 flex justify-center">
-              <SchematicLogoDiagram activePart={activePart} />
+              <CabinetLogoSlot
+                variant="reversed"
+                activePart={activePart}
+                className="h-56 w-56 sm:h-64 sm:w-64 lg:h-72 lg:w-72"
+              />
             </div>
 
             <div className="border-line-dark border-t pt-4">
               <p className="font-display text-paper text-lg font-bold">{currentSpec.judul}</p>
               <p className="text-navy-300 mt-1 text-xs leading-relaxed">
-                Menampilkan pratinjau skematik 4 lapisan. Vector logo resmi akan dipasangkan setelah
-                Fase 2 (Logo SVG Berlapis).
+                Sorotan aktif pada elemen filosofis dari logo vektor resmi Kabinet Samudra Baswara.
               </p>
             </div>
           </div>

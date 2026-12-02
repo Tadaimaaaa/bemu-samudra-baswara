@@ -221,6 +221,24 @@
   animation: caret-blink 0.95s step-end infinite;
 }
 
+@keyframes marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  animation: marquee-ltr 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .animate-marquee-ltr {
+  animation-play-state: paused;
+}
+
 /* Peningkatan fokus & sudut halus elemen form di Dashboard Admin */
 [data-admin-workspace="true"] input:not([type="checkbox"]):not([type="radio"]),
 [data-admin-workspace="true"] textarea,
@@ -255,6 +273,18 @@ html[data-splash-pending="1"] [data-splash-overlay] {
   }
 
   .caret-blink {
+    display: none;
+  }
+
+  .animate-marquee-ltr {
+    animation: none !important;
+    transform: none !important;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .marquee-clone {
     display: none;
   }
 

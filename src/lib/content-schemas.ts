@@ -105,6 +105,14 @@ export const dokumenSchema = z.object({
   kategori: z.string().trim().min(1),
 });
 
+export const kementerianLogoSchema = z.object({
+  id: z.string().uuid(),
+  nama: z.string().trim().min(1),
+  singkatan: optionalTrimmedString,
+  logo_url: z.string().trim().min(1),
+  urutan: z.number().int().default(0),
+});
+
 // Skema input form Admin
 export const siteSettingsInputSchema = z.object({
   visi: optionalTrimmedString,
@@ -198,6 +206,12 @@ export const dokumenInputSchema = z.object({
   kategori: z.string().trim().min(2, "Kategori wajib diisi.").max(80),
 });
 
+export const kementerianLogoInputSchema = z.object({
+  nama: z.string().trim().min(2, "Nama kementerian minimal 2 karakter.").max(140),
+  singkatan: optionalTrimmedString,
+  urutan: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type Pengurus = z.infer<typeof pengurusSchema>;
 export type Program = z.infer<typeof programSchema>;
@@ -205,3 +219,4 @@ export type Kabar = z.infer<typeof kabarSchema>;
 export type GaleriFoto = z.infer<typeof galeriFotoSchema>;
 export type GaleriAlbum = z.infer<typeof galeriAlbumSchema>;
 export type Dokumen = z.infer<typeof dokumenSchema>;
+export type KementerianLogo = z.infer<typeof kementerianLogoSchema>;

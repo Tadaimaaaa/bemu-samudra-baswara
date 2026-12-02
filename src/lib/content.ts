@@ -5,12 +5,14 @@ import {
   dokumenSchema,
   galeriAlbumSchema,
   kabarSchema,
+  kementerianLogoSchema,
   pengurusSchema,
   programSchema,
   siteSettingsSchema,
   type Dokumen,
   type GaleriAlbum,
   type Kabar,
+  type KementerianLogo,
   type Pengurus,
   type Program,
   type SiteSettings,
@@ -270,6 +272,33 @@ export async function getDokumenList(): Promise<ContentResult<Dokumen[]>> {
   return {
     configured: true,
     data: parseArray(dokumenSchema, data ?? []),
+    error: null,
+  };
+}
+
+export async function getKementerianLogoList(): Promise<ContentResult<KementerianLogo[]>> {
+  if (!isSupabaseConfigured()) {
+    return { configured: false, data: [], error: null };
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return { configured: false, data: [], error: null };
+  }
+
+  const { data, error } = await supabase
+    .from("kementerian_logos")
+    .select("*")
+    .order("urutan", { ascending: true })
+    .order("nama", { ascending: true });
+
+  if (error) {
+    return { configured: true, data: [], error: error.message };
+  }
+
+  return {
+    configured: true,
+    data: parseArray(kementerianLogoSchema, data ?? []),
     error: null,
   };
 }

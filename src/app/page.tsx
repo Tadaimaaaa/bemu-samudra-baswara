@@ -1,6 +1,13 @@
-import { getKabarList, getPengurusList, getProgramList, getSiteSettings } from "@/lib/content";
+import {
+  getKabarList,
+  getKementerianLogoList,
+  getPengurusList,
+  getProgramList,
+  getSiteSettings,
+} from "@/lib/content";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { HomeSambutanSection } from "@/components/sections/HomeSambutanSection";
+import { HomeKementerianMarquee } from "@/components/sections/HomeKementerianMarquee";
 import { HomeManifesto } from "@/components/sections/HomeManifesto";
 import { HomeElementsShowcase } from "@/components/sections/HomeElementsShowcase";
 import { HomeProgramsSection } from "@/components/sections/HomeProgramsSection";
@@ -14,11 +21,12 @@ const DEFAULT_PHILOSOPHY_MANIFESTO =
   "Samudra Baswara menyatukan berbagai aspirasi mahasiswa menjadi kekuatan kolektif yang bergerak bersama, teguh pada prinsip, dan menuntun perubahan yang berdampak nyata.";
 
 export default async function HomePage() {
-  const [settingsRes, programRes, pengurusRes, kabarRes] = await Promise.all([
+  const [settingsRes, programRes, pengurusRes, kabarRes, kementerianLogoRes] = await Promise.all([
     getSiteSettings(),
     getProgramList(),
     getPengurusList(),
     getKabarList(),
+    getKementerianLogoList(),
   ]);
 
   const manifestoText = settingsRes.data?.manifesto ?? DEFAULT_PHILOSOPHY_MANIFESTO;
@@ -35,6 +43,7 @@ export default async function HomePage() {
     <>
       <HomeHero />
       <HomeSambutanSection nama={presmaNama} fotoUrl={presmaFotoUrl} sambutan={presmaSambutan} />
+      <HomeKementerianMarquee logos={kementerianLogoRes.data} />
       <HomeManifesto manifestoText={manifestoText} />
       <HomeElementsShowcase />
       <HomeProgramsSection programs={programRes.data} />

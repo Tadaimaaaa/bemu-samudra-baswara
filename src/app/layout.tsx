@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const prePaintScript = `(function(){try{if(window.location.pathname!=="/")return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var q=window.location.search.indexOf("splash=1")!==-1;var s=window.sessionStorage.getItem("bemu_splash_seen")==="1";if(q||!s){document.documentElement.dataset.splashPending="1";}}catch(e){}})();`;
+  const prePaintScript = `(function(){try{if(window.location.pathname.indexOf("/admin")===0)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var q=window.location.search.indexOf("splash=1")!==-1;var s=window.sessionStorage.getItem("bemu_splash_seen")==="1";if(q||!s){document.documentElement.dataset.splashPending="1";}}catch(e){}})();`;
 
   return (
     <html

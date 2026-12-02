@@ -1,5 +1,4 @@
 import { getKabarList, getPengurusList, getProgramList, getSiteSettings } from "@/lib/content";
-import { SplashScreen } from "@/components/motion/SplashScreen";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { HomeSambutanSection } from "@/components/sections/HomeSambutanSection";
 import { HomeManifesto } from "@/components/sections/HomeManifesto";
@@ -35,7 +34,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <SplashScreen />
       <HomeHero heroFotoUrl={heroFotoUrl} />
       <HomeSambutanSection nama={presmaNama} fotoUrl={presmaFotoUrl} sambutan={presmaSambutan} />
       <HomeManifesto manifestoText={manifestoText} />

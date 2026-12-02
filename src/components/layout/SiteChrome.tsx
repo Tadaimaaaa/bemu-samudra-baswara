@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { SplashScreen } from "@/components/motion/SplashScreen";
 
 interface SiteChromeProps {
   header: ReactNode;
@@ -19,6 +20,7 @@ export function SiteChrome({ header, footer, children }: SiteChromeProps) {
 
   return (
     <>
+      <SplashScreen />
       {header}
       <main id="konten-utama" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

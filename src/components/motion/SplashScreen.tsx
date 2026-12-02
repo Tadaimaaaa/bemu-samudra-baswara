@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 import { getMotionTier } from "@/lib/motion";
@@ -9,22 +10,121 @@ import { siteConfig } from "@/lib/site";
 const SPLASH_SESSION_KEY = "bemu_splash_seen";
 const BRAND_LETTERS = ["B", "E", "M", "U"] as const;
 
-function markSplashDone() {
+type SplashMode = "intro" | "transition";
+
+interface TimingProfile {
+  readonly gelombangDur: number;
+  readonly skipAt: number;
+  readonly skipDur: number;
+  readonly pilarAt: number;
+  readonly pilarDur: number;
+  readonly cahayaAt: number;
+  readonly cahayaDur: number;
+  readonly flickerAt: number;
+  readonly flickerDur: number;
+  readonly ringAt: number;
+  readonly ringInDur: number;
+  readonly ringOutAt: number;
+  readonly ringOutDur: number;
+  readonly lengkunganAt: number;
+  readonly lengkunganDur: number;
+  readonly lettersAt: number;
+  readonly lettersDur: number;
+  readonly lettersStagger: number;
+  readonly cabinetAt: number;
+  readonly cabinetDur: number;
+  readonly lineAt: number;
+  readonly lineDur: number;
+  readonly fadeOutAt: number;
+  readonly fadeOutDur: number;
+  readonly flipAt: number;
+  readonly flipDur: number;
+  readonly handoffAt: number;
+  readonly handoffDur: number;
+  readonly curtainAt: number;
+  readonly curtainDur: number;
+}
+
+const INTRO_TIMING: TimingProfile = {
+  gelombangDur: 0.48,
+  skipAt: 0.4,
+  skipDur: 0.25,
+  pilarAt: 0.34,
+  pilarDur: 0.42,
+  cahayaAt: 0.62,
+  cahayaDur: 0.45,
+  flickerAt: 0.95,
+  flickerDur: 0.14,
+  ringAt: 0.66,
+  ringInDur: 0.42,
+  ringOutAt: 0.98,
+  ringOutDur: 0.32,
+  lengkunganAt: 0.96,
+  lengkunganDur: 0.5,
+  lettersAt: 1.26,
+  lettersDur: 0.36,
+  lettersStagger: 0.055,
+  cabinetAt: 1.46,
+  cabinetDur: 0.36,
+  lineAt: 1.6,
+  lineDur: 0.38,
+  fadeOutAt: 2.12,
+  fadeOutDur: 0.24,
+  flipAt: 2.2,
+  flipDur: 0.52,
+  handoffAt: 2.7,
+  handoffDur: 0.12,
+  curtainAt: 2.68,
+  curtainDur: 0.54,
+};
+
+const TRANSITION_TIMING: TimingProfile = {
+  gelombangDur: 0.22,
+  skipAt: 0.4,
+  skipDur: 0.16,
+  pilarAt: 0.14,
+  pilarDur: 0.2,
+  cahayaAt: 0.26,
+  cahayaDur: 0.22,
+  flickerAt: 0.42,
+  flickerDur: 0.08,
+  ringAt: 0.28,
+  ringInDur: 0.22,
+  ringOutAt: 0.44,
+  ringOutDur: 0.18,
+  lengkunganAt: 0.36,
+  lengkunganDur: 0.22,
+  lettersAt: 0.46,
+  lettersDur: 0.18,
+  lettersStagger: 0.025,
+  cabinetAt: 0.54,
+  cabinetDur: 0.18,
+  lineAt: 0.58,
+  lineDur: 0.18,
+  fadeOutAt: 0.8,
+  fadeOutDur: 0.14,
+  flipAt: 0.84,
+  flipDur: 0.28,
+  handoffAt: 1.04,
+  handoffDur: 0.08,
+  curtainAt: 1.0,
+  curtainDur: 0.34,
+};
+
+function markSplashSeen() {
   try {
     window.sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
   } catch {
     // Abaikan jika sessionStorage dibatasi oleh browser
   }
-  delete document.documentElement.dataset.splashPending;
 }
 
 /**
- * Splash screen pembuka halaman utama (Fase 9).
- * Menampilkan penyusunan 4 bagian logo Kabinet Samudra Baswara di atas latar putih bersih,
- * dilanjutkan transisi FLIP menuju logo navbar dan tirai gelombang naik ke Hero.
+ * Splash screen pembuka situs (mode penuh ~3,2 dtk) serta transisi perpindahan
+ * setiap halaman publik (mode cepat ~1,3 dtk), tersembunyi di luar /admin.
  */
 export function SplashScreen() {
-  const [dismissed, setDismissed] = useState(false);
+  const pathname = usePathname();
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const flipLogoRef = useRef<HTMLDivElement>(null);
@@ -32,43 +132,65 @@ export function SplashScreen() {
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const skipBtnRef = useRef<HTMLButtonElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const prevOverflowRef = useRef<string>("");
-  const finishedRef = useRef(false);
 
-  const cleanupAndDismiss = useCallback(() => {
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const ctxRef = useRef<gsap.Context | null>(null);
+  const prevOverflowRef = useRef<string>("");
+  const prevPathnameRef = useRef<string | null>(null);
+  const hasCompletedInitialRef = useRef(false);
+  const finishedRef = useRef(true);
+
+  const restoreScrollAndHide = useCallback(() => {
+    delete document.documentElement.dataset.splashPending;
+    document.body.style.overflow = prevOverflowRef.current;
+  }, []);
+
+  const cleanupAndHide = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    markSplashDone();
-    document.body.style.overflow = prevOverflowRef.current;
-    setDismissed(true);
-  }, []);
+    markSplashSeen();
+    hasCompletedInitialRef.current = true;
+    restoreScrollAndHide();
+  }, [restoreScrollAndHide]);
 
   const handleSkip = useCallback(() => {
     if (finishedRef.current) return;
     timelineRef.current?.kill();
+    timelineRef.current = null;
 
     const overlay = overlayRef.current;
     if (!overlay || getMotionTier() === "minimal") {
-      cleanupAndDismiss();
+      cleanupAndHide();
       return;
     }
 
     gsap.to(overlay, {
       opacity: 0,
-      duration: 0.22,
+      duration: 0.2,
       ease: "power2.out",
-      onComplete: cleanupAndDismiss,
+      onComplete: cleanupAndHide,
     });
-  }, [cleanupAndDismiss]);
+  }, [cleanupAndHide]);
 
   useEffect(() => {
-    if (dismissed) return;
+    const isRouteChange = prevPathnameRef.current !== null && prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    if (!isRouteChange && hasCompletedInitialRef.current) {
+      return;
+    }
 
     const motionTier = getMotionTier();
-    let shouldShow = false;
+    if (motionTier === "minimal" || pathname.startsWith("/admin")) {
+      hasCompletedInitialRef.current = true;
+      delete document.documentElement.dataset.splashPending;
+      return;
+    }
 
-    if (motionTier !== "minimal" && window.location.pathname === "/") {
+    let mode: SplashMode | null = null;
+    if (isRouteChange) {
+      mode = "transition";
+    } else {
       const params = new URLSearchParams(window.location.search);
       const forceReplay = params.get("splash") === "1";
       let alreadySeen = false;
@@ -77,19 +199,27 @@ export function SplashScreen() {
       } catch {
         alreadySeen = false;
       }
-      shouldShow = forceReplay || !alreadySeen;
+      if (forceReplay || !alreadySeen) {
+        mode = "intro";
+      }
     }
 
-    if (!shouldShow) {
+    if (!mode) {
+      hasCompletedInitialRef.current = true;
       delete document.documentElement.dataset.splashPending;
-      const frame = window.requestAnimationFrame(() => {
-        setDismissed(true);
-      });
-      return () => window.cancelAnimationFrame(frame);
+      return;
     }
+
+    // Pulihkan state GSAP sebelumnya sebelum memulai siklus baru
+    timelineRef.current?.kill();
+    timelineRef.current = null;
+    ctxRef.current?.revert();
+    ctxRef.current = null;
 
     document.documentElement.dataset.splashPending = "1";
-    prevOverflowRef.current = document.body.style.overflow;
+    if (document.body.style.overflow !== "hidden") {
+      prevOverflowRef.current = document.body.style.overflow;
+    }
     document.body.style.overflow = "hidden";
     finishedRef.current = false;
 
@@ -102,10 +232,10 @@ export function SplashScreen() {
     window.addEventListener("keydown", onKeyDown);
 
     let cancelled = false;
-    let ctx: gsap.Context | null = null;
+    const timing = mode === "intro" ? INTRO_TIMING : TRANSITION_TIMING;
 
-    const fontsReady =
-      typeof document.fonts !== "undefined"
+    const readyPromise =
+      mode === "intro" && typeof document.fonts !== "undefined"
         ? Promise.race([
             document.fonts.ready.then(() => undefined),
             new Promise<void>((resolve) => {
@@ -114,17 +244,17 @@ export function SplashScreen() {
           ])
         : Promise.resolve();
 
-    void fontsReady.then(() => {
+    void readyPromise.then(() => {
       if (cancelled || finishedRef.current) return;
 
       const overlay = overlayRef.current;
       const flipLogo = flipLogoRef.current;
       if (!overlay || !flipLogo) {
-        cleanupAndDismiss();
+        cleanupAndHide();
         return;
       }
 
-      ctx = gsap.context(() => {
+      ctxRef.current = gsap.context(() => {
         const gelombang = flipLogo.querySelector<SVGElement>('[data-part="gelombang"]');
         const pilar = flipLogo.querySelector<SVGElement>('[data-part="pilar"]');
         const cahaya = flipLogo.querySelector<SVGElement>('[data-part="cahaya"]');
@@ -132,6 +262,13 @@ export function SplashScreen() {
         const letters = wordmarkRef.current?.querySelectorAll<HTMLElement>("[data-splash-letter]");
         const cabinetText =
           wordmarkRef.current?.querySelector<HTMLElement>("[data-splash-cabinet]");
+
+        // Reset kondisi awal agar selalu bersih pada kunjungan pertama maupun perpindahan halaman
+        gsap.set(overlay, { yPercent: 0, opacity: 1 });
+        gsap.set(flipLogo, { x: 0, y: 0, scale: 1, opacity: 1 });
+        if (wordmarkRef.current) {
+          gsap.set(wordmarkRef.current, { opacity: 1, y: 0 });
+        }
 
         if (gelombang) {
           gsap.set(gelombang, { clipPath: "inset(0 100% 0 0)", opacity: 1 });
@@ -163,88 +300,110 @@ export function SplashScreen() {
           gsap.set(cabinetText, { opacity: 0, y: 10 });
         }
         if (lineRef.current) {
-          gsap.set(lineRef.current, { scaleX: 0, transformOrigin: "center center" });
+          gsap.set(lineRef.current, { scaleX: 0, opacity: 1, transformOrigin: "center center" });
         }
 
         const tl = gsap.timeline({
           defaults: { ease: "power4.out" },
-          onComplete: cleanupAndDismiss,
+          onComplete: cleanupAndHide,
         });
         timelineRef.current = tl;
 
         // 1. Gelombang dasar menyapu dari kiri
         if (gelombang) {
-          tl.to(gelombang, { clipPath: "inset(0 0% 0 0)", duration: 0.48 }, 0);
+          tl.to(gelombang, { clipPath: "inset(0 0% 0 0)", duration: timing.gelombangDur }, 0);
         }
 
-        // 2. Tombol Lewati muncul mulai 400ms
+        // 2. Tombol Lewati muncul
         if (skipBtnRef.current) {
-          tl.to(skipBtnRef.current, { opacity: 1, y: 0, duration: 0.25 }, 0.4);
+          tl.to(skipBtnRef.current, { opacity: 1, y: 0, duration: timing.skipDur }, timing.skipAt);
         }
 
         // 3. Pilar tegak tumbuh ke atas
         if (pilar) {
-          tl.to(pilar, { scaleY: 1, opacity: 1, duration: 0.42 }, 0.34);
+          tl.to(pilar, { scaleY: 1, opacity: 1, duration: timing.pilarDur }, timing.pilarAt);
         }
 
         // 4. Cahaya keemasan bersinar + cincin menyebar
         if (cahaya) {
           tl.to(
             cahaya,
-            { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" },
-            0.62
+            {
+              scale: 1,
+              rotation: 0,
+              opacity: 1,
+              duration: timing.cahayaDur,
+              ease: "back.out(1.6)",
+            },
+            timing.cahayaAt
           );
           tl.to(
             cahaya,
             {
               scale: 1.08,
               opacity: 0.88,
-              duration: 0.14,
+              duration: timing.flickerDur,
               yoyo: true,
               repeat: 1,
               ease: "sine.inOut",
             },
-            0.95
+            timing.flickerAt
           );
         }
         if (ringRef.current) {
-          tl.to(ringRef.current, { scale: 1.32, opacity: 0.65, duration: 0.42 }, 0.66);
-          tl.to(ringRef.current, { scale: 1.62, opacity: 0, duration: 0.32 }, 0.98);
+          tl.to(
+            ringRef.current,
+            { scale: 1.32, opacity: 0.65, duration: timing.ringInDur },
+            timing.ringAt
+          );
+          tl.to(
+            ringRef.current,
+            { scale: 1.62, opacity: 0, duration: timing.ringOutDur },
+            timing.ringOutAt
+          );
         }
 
         // 5. Lengkungan keemasan merangkum dari kiri ke kanan
         if (lengkungan) {
-          tl.to(lengkungan, { clipPath: "inset(0 0% 0 0)", duration: 0.5 }, 0.96);
+          tl.to(
+            lengkungan,
+            { clipPath: "inset(0 0% 0 0)", duration: timing.lengkunganDur },
+            timing.lengkunganAt
+          );
         }
 
         // 6. Teks BEMU, Kabinet Samudra Baswara, dan garis aksen emas
         if (letters && letters.length > 0) {
-          tl.to(letters, { opacity: 1, y: 0, duration: 0.36, stagger: 0.055 }, 1.26);
+          tl.to(
+            letters,
+            { opacity: 1, y: 0, duration: timing.lettersDur, stagger: timing.lettersStagger },
+            timing.lettersAt
+          );
         }
         if (cabinetText) {
-          tl.to(cabinetText, { opacity: 1, y: 0, duration: 0.36 }, 1.46);
+          tl.to(cabinetText, { opacity: 1, y: 0, duration: timing.cabinetDur }, timing.cabinetAt);
         }
         if (lineRef.current) {
-          tl.to(lineRef.current, { scaleX: 1, duration: 0.38 }, 1.6);
+          tl.to(lineRef.current, { scaleX: 1, duration: timing.lineDur }, timing.lineAt);
         }
 
         // 7. Teks dan garis meredup sebelum transisi FLIP
         if (wordmarkRef.current) {
           tl.to(
             wordmarkRef.current,
-            { opacity: 0, y: -10, duration: 0.24, ease: "power2.in" },
-            2.12
+            { opacity: 0, y: -10, duration: timing.fadeOutDur, ease: "power2.in" },
+            timing.fadeOutAt
           );
         }
         if (lineRef.current) {
           tl.to(
             lineRef.current,
-            { opacity: 0, scaleX: 0.4, duration: 0.22, ease: "power2.in" },
-            2.12
+            { opacity: 0, scaleX: 0.4, duration: timing.fadeOutDur, ease: "power2.in" },
+            timing.fadeOutAt
           );
         }
         if (skipBtnRef.current) {
-          tl.to(skipBtnRef.current, { opacity: 0, duration: 0.2 }, 2.15);
+          tl.to(skipBtnRef.current, { opacity: 0, duration: timing.fadeOutDur }, timing.fadeOutAt);
         }
 
         // 8. FLIP logo menuju posisi logo navbar [data-navbar-logo="true"]
@@ -253,7 +412,7 @@ export function SplashScreen() {
           scale: 0.32,
           y: -160,
           opacity: 0,
-          duration: 0.5,
+          duration: timing.flipDur,
           ease: "power3.inOut",
         };
 
@@ -271,28 +430,31 @@ export function SplashScreen() {
               x: dx,
               y: dy,
               scale: targetScale,
-              duration: 0.52,
+              duration: timing.flipDur,
               ease: "power3.inOut",
             };
           }
         }
 
-        tl.to(flipLogo, flipVars, 2.2);
+        tl.to(flipLogo, flipVars, timing.flipAt);
 
-        // Serahkan ke logo navbar yang berada tepat di bawahnya sebelum tirai naik
         if (navbarTarget && navbarTarget.getBoundingClientRect().width > 0) {
-          tl.to(flipLogo, { opacity: 0, duration: 0.12, ease: "power1.out" }, 2.7);
+          tl.to(
+            flipLogo,
+            { opacity: 0, duration: timing.handoffDur, ease: "power1.out" },
+            timing.handoffAt
+          );
         }
 
-        // 9. Tirai putih bertepi gelombang tersibak ke atas membuka Hero
+        // 9. Tirai putih bertepi gelombang tersibak ke atas membuka halaman tujuan
         tl.to(
           overlay,
           {
             yPercent: -108,
-            duration: 0.54,
+            duration: timing.curtainDur,
             ease: "power3.inOut",
           },
-          2.68
+          timing.curtainAt
         );
       }, overlayRef);
     });
@@ -302,12 +464,11 @@ export function SplashScreen() {
       window.removeEventListener("keydown", onKeyDown);
       timelineRef.current?.kill();
       timelineRef.current = null;
-      ctx?.revert();
-      document.body.style.overflow = prevOverflowRef.current;
+      ctxRef.current?.revert();
+      ctxRef.current = null;
+      restoreScrollAndHide();
     };
-  }, [cleanupAndDismiss, dismissed, handleSkip]);
-
-  if (dismissed) return null;
+  }, [cleanupAndHide, handleSkip, pathname, restoreScrollAndHide]);
 
   return (
     <div
@@ -318,7 +479,7 @@ export function SplashScreen() {
       aria-label={`Animasi pembuka ${siteConfig.shortName} ${siteConfig.cabinetName}`}
       className="bg-paper text-ink fixed inset-0 z-50 flex flex-col items-center justify-center px-6 select-none"
     >
-      {/* Tombol Lewati — muncul di 400ms, mudah dijangkau dengan keyboard atau sentuhan */}
+      {/* Tombol Lewati — muncul cepat dan mudah dijangkau dengan keyboard atau sentuhan */}
       <button
         ref={skipBtnRef}
         type="button"
@@ -361,7 +522,7 @@ export function SplashScreen() {
         <div ref={lineRef} aria-hidden="true" className="bg-gold-500 mt-4 h-0.5 w-24" />
       </div>
 
-      {/* Tepi gelombang bawah tirai putih untuk sapuan transisi ke Hero */}
+      {/* Tepi gelombang bawah tirai putih untuk sapuan transisi ke halaman */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 80"

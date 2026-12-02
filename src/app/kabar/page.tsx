@@ -1,30 +1,42 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageSkeleton } from "@/components/sections/PageSkeleton";
+import { siteConfig } from "@/lib/site";
+import { getKabarList } from "@/lib/content";
+import { Container } from "@/components/ui/Container";
+import { Placeholder } from "@/components/ui/Placeholder";
+import { PageHeaderBand } from "@/components/sections/PageHeaderBand";
+import { KabarCatalog } from "@/components/sections/KabarCatalog";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Kabar & Kegiatan",
-  description: "Laporan kegiatan, rilis resmi, dan kabar mahasiswa BEMU REMA UPI YPTK Padang.",
+  description: `Rilis resmi, catatan kegiatan, dan kabar terbaru ${siteConfig.organizationName}.`,
 };
 
-export default function KabarPage() {
+export default async function KabarPage() {
+  const { data: articles } = await getKabarList();
+
   return (
-    <PageSkeleton
-      eyebrow="Publikasi"
-      title="Kabar &amp; Kegiatan"
-      description="Dokumentasi tulisan dan rilis kegiatan resmi Kabinet Samudra Baswara."
-      asideTitle="Struktur Daftar"
-      asideItems={["Filter kategori", "Urutan terbaru", "Estimasi waktu baca", "Artikel MDX"]}
-      placeholderText="[ISI: daftar artikel dan berita kegiatan di content/kabar/*.mdx]"
-    >
-      <div className="border-line border-t pt-4">
-        <Link
-          href="/kabar/contoh-kerangka"
-          className="text-navy-800 hover:text-navy-950 inline-flex min-h-[44px] items-center font-mono text-xs underline underline-offset-4"
-        >
-          Pratinjau rute kerangka /kabar/[slug]
-        </Link>
-      </div>
-    </PageSkeleton>
+    <>
+      <PageHeaderBand
+        eyebrow={`Publikasi · ${siteConfig.cabinetName}`}
+        title="Kabar &amp; Kegiatan"
+        description="Berita kegiatan, pernyataan resmi, dan dokumentasi tertulis Kabinet Samudra Baswara."
+      />
+
+      <section data-surface="light" className="bg-paper text-ink section-space">
+        <Container>
+          {articles.length === 0 ? (
+            <Placeholder
+              text="[ISI: daftar berita dan rilis kegiatan melalui Dashboard Admin (/admin/kabar)]"
+              variant="block"
+              surface="light"
+            />
+          ) : (
+            <KabarCatalog articles={articles} />
+          )}
+        </Container>
+      </section>
+    </>
   );
 }

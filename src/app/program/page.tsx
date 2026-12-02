@@ -1,30 +1,54 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageSkeleton } from "@/components/sections/PageSkeleton";
+import { siteConfig } from "@/lib/site";
+import { getProgramList } from "@/lib/content";
+import { Container } from "@/components/ui/Container";
+import { Placeholder } from "@/components/ui/Placeholder";
+import { PageHeaderBand } from "@/components/sections/PageHeaderBand";
+import { ProgramCatalog } from "@/components/sections/ProgramCatalog";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Program Kerja",
-  description: "Daftar program kerja Kabinet Samudra Baswara dengan filter Kementerian dan status.",
+  description: `Daftar dan status pelaksanaan program kerja ${siteConfig.cabinetName} per ${siteConfig.structureTerm}.`,
 };
 
-export default function ProgramPage() {
+export default async function ProgramPage() {
+  const { data: programs } = await getProgramList();
+
   return (
-    <PageSkeleton
-      eyebrow="Program Kerja"
-      title="Agenda &amp; Program"
-      description="Transparansi rencana, pelaksanaan, dan capaian program kerja di seluruh Kementerian."
-      asideTitle="Filter &amp; Status"
-      asideItems={["Direncanakan", "Berjalan", "Selesai", "Filter per Kementerian"]}
-      placeholderText="[ISI: data program kerja di content/program/*.mdx (judul, kementerian, status, tujuan, waktu, penanggung jawab)]"
-    >
-      <div className="border-line border-t pt-4">
-        <Link
-          href="/program/contoh-kerangka"
-          className="text-navy-800 hover:text-navy-950 inline-flex min-h-[44px] items-center font-mono text-xs underline underline-offset-4"
-        >
-          Pratinjau rute kerangka /program/[slug]
-        </Link>
-      </div>
-    </PageSkeleton>
+    <>
+      <PageHeaderBand
+        eyebrow={`Transparansi · ${siteConfig.cabinetName}`}
+        title="Program Kerja"
+        description={`Rencana, status pelaksanaan, dan penanggung jawab program kerja di seluruh ${siteConfig.structureTerm}.`}
+      />
+
+      <section data-surface="light" className="bg-paper text-ink section-space">
+        <Container>
+          {programs.length === 0 ? (
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <aside className="border-line border-t pt-5 lg:col-span-4">
+                <p className="text-label text-ink-muted">Status Program</p>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  <li className="border-line border-b pb-2.5">Direncanakan</li>
+                  <li className="border-line border-b pb-2.5">Berjalan</li>
+                  <li className="border-line border-b pb-2.5">Selesai</li>
+                </ul>
+              </aside>
+              <div className="lg:col-span-8">
+                <Placeholder
+                  text="[ISI: daftar program kerja per Kementerian melalui Dashboard Admin (/admin/program)]"
+                  variant="block"
+                  surface="light"
+                />
+              </div>
+            </div>
+          ) : (
+            <ProgramCatalog programs={programs} />
+          )}
+        </Container>
+      </section>
+    </>
   );
 }

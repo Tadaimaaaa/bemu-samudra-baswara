@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+:root {
+  /* Navy (brand = 800) */
+  --navy-950: #081b30;
+  --navy-900: #0d2744;
+  --navy-800: #13355a;
+  --navy-700: #1d4a7a;
+  --navy-500: #4a78ab;
+  --navy-300: #9db6d3;
+  --navy-100: #dde6f0;
+
+  /* Emas (brand = 500) */
+  --gold-600: #d9ad00;
+  --gold-500: #ffcc00;
+  --gold-400: #ffd633;
+  --gold-200: #ffe98a;
+  --gold-100: #fff5cc;
+
+  /* Netral hangat */
+  --paper: #faf8f2;
+  --paper-2: #f1eee4;
+  --ink: #0b1626;
+  --ink-muted: #4b586a;
+  --line: rgba(19, 53, 90, 0.14);
+  --line-dark: rgba(250, 248, 242, 0.18);
+
+  /* Token gerak (03-MOTION-SPEC.md) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-micro: 200ms;
+  --dur-reveal: 750ms;
+  --dur-section: 1000ms;
+
+  /* Spasi antar-section (02-DESIGN-SYSTEM.md) */
+  --section-space: clamp(5rem, 10vw, 9rem);
+}
+
+@theme inline {
+  /* Nonaktifkan palette bawaan Tailwind */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Palette kustom Kabinet Samudra Baswara */
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--navy-900);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-navy-500: var(--navy-500);
+  --color-navy-300: var(--navy-300);
+  --color-navy-100: var(--navy-100);
+
+  --color-gold-600: var(--gold-600);
+  --color-gold-500: var(--gold-500);
+  --color-gold-400: var(--gold-400);
+  --color-gold-200: var(--gold-200);
+  --color-gold-100: var(--gold-100);
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-dark: var(--line-dark);
+
+  /* Tipografi */
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Breakpoint */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  /* Radius tegas/runcing */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html {
+    background-color: var(--navy-950);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+    line-height: 1.65;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-500);
+    outline-offset: 3px;
+  }
+
+  [data-surface="light"] :focus-visible {
+    outline-color: var(--navy-800);
+  }
+}
+
+/* Skala tipografi (02-DESIGN-SYSTEM.md) */
+.text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.text-display-l {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.text-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.text-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.text-body {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.text-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+.section-space {
+  padding-block: var(--section-space);
+}
+
+/* Menghormati prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

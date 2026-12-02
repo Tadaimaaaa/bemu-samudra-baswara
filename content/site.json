@@ -1,0 +1,26 @@
+{
+  "organizationName": "BEMU REMA UPI \"YPTK\" Padang",
+  "shortName": "BEMU",
+  "campus": "UPI \"YPTK\" Padang",
+  "cabinetName": "Kabinet Samudra Baswara",
+  "period": "2026/2027",
+  "tagline": "Kekuatan yang menyatu, cahaya yang menuntun perubahan",
+  "structureTerm": "Kementerian",
+  "leadership": [
+    "Presiden Mahasiswa",
+    "Wakil Presiden Mahasiswa",
+    "Sekretaris Negara",
+    "Sekretaris Kabinet"
+  ],
+  "aspirationHandler": "Kementerian Dalam Negeri",
+  "email": "[ISI: email resmi organisasi]",
+  "secretariatAddress": "[ISI: alamat sekretariat untuk halaman kontak]",
+  "domain": "[ISI: domain resmi]",
+  "socials": [
+    {
+      "label": "Instagram",
+      "handle": "@bemremaupiyptk",
+      "url": "https://instagram.com/bemremaupiyptk"
+    }
+  ]
+}

@@ -326,12 +326,12 @@ export function HomeHero() {
       </svg>
 
       <Container className="relative flex flex-1 flex-col justify-center py-8 md:py-12">
-        {/* Baris atas: identitas organisasi + emblem hidup tanpa kotak border */}
+        {/* Baris atas: logo kabinet + Kabinet Samudra Baswara, plus emblem hidup di kanan */}
         <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
           <div className="hero-eyebrow hero-fade flex items-center gap-3">
-            <span className="bg-navy-950 inline-block h-2 w-2" aria-hidden="true" />
-            <p className="text-navy-800 font-mono text-xs font-semibold tracking-[0.12em] uppercase">
-              {siteConfig.organizationName} · {siteConfig.period}
+            <CabinetLogoSlot variant="full-color" className="h-9 w-9 shrink-0" />
+            <p className="text-navy-950 font-sans text-sm font-semibold tracking-tight sm:text-base">
+              {siteConfig.cabinetName}
             </p>
           </div>
 
@@ -346,7 +346,7 @@ export function HomeHero() {
         {/* Tipografi utama monumental di atas putih */}
         <div className="mt-4 md:mt-2">
           <p className="hero-eyebrow hero-fade text-ink-muted font-mono text-xs tracking-[0.14em] uppercase">
-            {siteConfig.cabinetName} · {siteConfig.campus}
+            {siteConfig.organizationName} · Periode {siteConfig.period}
           </p>
           <h1 className="font-display text-navy-950 mt-2 text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
             <span className="hero-scroll-left block overflow-hidden pb-1">

@@ -11,8 +11,8 @@
 | Styling | Tailwind CSS + CSS variable dari `02-DESIGN-SYSTEM.md` | Token di satu tempat; tema Tailwind dikustom, bukan default |
 | Animasi | GSAP + ScrollTrigger | Splash, timeline, scroll. Verifikasi lisensi terbaru. |
 | Smooth scroll | Lenis (opsional) | Lihat syarat di `03-MOTION-SPEC.md` |
-| Konten | MDX + JSON di folder `content/`, divalidasi Zod | CMS ditentukan di Fase 5 |
-| Form aspirasi | Route Handler + penyimpanan (Supabase/Google Sheets/email) | Anti-spam wajib |
+| Konten | Supabase (PostgreSQL + Auth + Storage) + `@supabase/ssr` + Zod | Dikelola pengurus lewat `/admin`; halaman publik memakai cache/ISR dan `revalidatePath` saat admin menyimpan perubahan |
+| Form aspirasi | Route Handler + Supabase (`public.aspirasi`) | Anti-spam wajib (Fase 6) |
 | Hosting | Vercel atau Cloudflare Pages | Tier gratis cukup |
 
 **Tidak boleh menambah dependensi** di luar daftar ini tanpa menulis alasan dan meminta persetujuan. Hindari pustaka UI besar. Jika memakai komponen headless (mis. Radix), tema dibuat sendiri.
@@ -23,23 +23,24 @@ Dua pustaka animasi sekaligus dilarang tanpa alasan kuat (bobot bundle). Default
 
 ```
 /docs                 Paket prompt ini
+/supabase
+  /migrations         Skema SQL, RLS, dan bucket Supabase
 /content
-  /pengurus           *.json
-  /program            *.mdx
-  /kabar              *.mdx
-  /dokumen            *.json
-  site.json           Identitas, tagline, sosmed
+  site.json           Identitas dasar kabinet (konfigurasi statis)
 /public
   /fonts  /images  /documents
 /src
-  /app                Route (halaman)
+  /app                Route (halaman publik & /admin)
+    /admin            Dashboard admin internal pengurus
   /components
     /ui               Tombol, tag, form
     /sections         Section halaman
+    /admin            Komponen shell dashboard admin
     /motion           Splash, reveal, cursor, helper animasi
     /logo             Logo SVG berlapis + varian
-  /lib                Util, skema Zod, loader konten
+  /lib                Util, skema Zod, klien & loader Supabase
   /styles             globals.css (token)
+  proxy.ts            Proteksi sesi Next.js 16 untuk /admin/*
 /scripts              check-placeholders.mjs, dll.
 ```
 

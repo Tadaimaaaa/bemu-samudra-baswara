@@ -1,6 +1,6 @@
 # 05 — Konten dan Halaman
 
-Situs sebaik apa pun akan terlihat murahan kalau isinya karangan. **Aturan pertama: AI tidak boleh mengarang konten** (nama orang, jabatan, program, angka, kutipan, tanggal, testimoni). Semua dari manusia lewat `content/`.
+Situs sebaik apa pun akan terlihat murahan kalau isinya karangan. **Aturan pertama: AI tidak boleh mengarang konten** (nama orang, jabatan, program, angka, kutipan, tanggal, testimoni). Mulai v0.3, semua konten dinamis dikelola oleh pengurus lewat `/admin` dan disimpan di Supabase (PostgreSQL + Storage), sedangkan identitas dasar kabinet berada di `content/site.json`. Bila data di database belum diisi, halaman menampilkan placeholder `[ISI: ...]` / `FOTO: ...` yang jelas.
 
 ## 1. Aturan placeholder
 
@@ -37,7 +37,9 @@ Urutan section dan **maksud** tiap section (tata letak detail ditentukan di Fase
 | `/dokumen` | Daftar PDF publik (AD/ART, laporan, SK), dengan ukuran file dan tanggal. |
 | `/kontak` | Email, sosmed, alamat sekretariat, peta (tanpa embed berat; gunakan gambar statis + tautan). |
 
-## 4. Skema konten (divalidasi Zod)
+## 4. Skema konten (divalidasi Zod & disimpan di Supabase)
+
+Data di Supabase (`site_settings`, `pengurus`, `program`, `kabar`, `galeri_album`, `galeri_foto`, `dokumen`) divalidasi oleh skema Zod pada server dan loader:
 
 ```ts
 type Pengurus = {
@@ -45,7 +47,8 @@ type Pengurus = {
   nama: string;
   jabatan: string;
   kementerian?: string;
-  foto: string;           // path di /public/images
+  isPimpinan?: boolean;
+  foto?: string;          // URL Supabase Storage / path /public/images
   urutan: number;
 };
 
@@ -57,6 +60,7 @@ type Program = {
   tanggalMulai?: string;  // ISO
   tanggalSelesai?: string;
   ringkasan: string;      // maks 200 karakter
+  konten?: string;
   penanggungJawab?: string;
   gambar?: string;
   unggulan?: boolean;
@@ -68,14 +72,16 @@ type Kabar = {
   tanggal: string;        // ISO
   kategori: string;
   ringkasan: string;
+  konten?: string;
   gambar?: string;
   penulis?: string;
+  published?: boolean;
 };
 
 type Dokumen = {
   judul: string;
   tanggal: string;
-  berkas: string;         // path PDF
+  berkas: string;         // URL Supabase Storage / path PDF
   ukuranKB: number;
   kategori: string;
 };

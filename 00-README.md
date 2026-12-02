@@ -40,3 +40,4 @@ Aturan diubah dengan mengedit file di sini, bukan lewat instruksi sambil lalu di
 
 - v0.1 — draft awal, berdasarkan analisis logo kabinet (navy `#13355A`, emas `#FFCC00`).
 - v0.2 — splash screen ditunda ke Fase 9; Fase 0 jadi wawancara oleh AI (makna logo dan isi brief ditanyakan langsung ke manusia); ditambah bagian "Batas ambisi" animasi di `03-MOTION-SPEC.md`.
+- v0.3 — atas keputusan manusia, sistem konten dan penyimpanan beralih ke Supabase (PostgreSQL + Auth + Storage) dengan dashboard admin internal di `/admin`; Fase 2–4 ditunda sementara menunggu file logo asli.

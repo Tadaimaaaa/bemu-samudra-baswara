@@ -82,11 +82,13 @@ Tegas, hangat, dan jelas. Bukan birokratis, bukan lebay. Bahasa Indonesia yang b
 /aspirasi          Form aspirasi
 /dokumen           Dokumen publik dan transparansi
 /kontak            Kontak dan lokasi sekretariat
+/admin             Dashboard admin internal pengurus (login Supabase Auth)
+/admin/login       Masuk admin pengurus
 ```
 
 ## 7. Non-goals v1 (jangan dibangun)
 
-Login/akun pengguna, dashboard admin buatan sendiri, komentar publik, multi-bahasa, toggle dark mode, e-commerce, chatbot.
+Registrasi/akun publik mahasiswa (login hanya untuk admin pengurus di `/admin`), komentar publik, multi-bahasa, toggle dark mode, e-commerce, chatbot.
 
 ## 8. Metrik keberhasilan
 
@@ -110,7 +112,7 @@ Kalau aset belum ada, AI memakai placeholder yang **jelas terlihat sebagai place
 | Topik | Usulan awal | Keputusan |
 |---|---|---|
 | Pasangan font | Bricolage Grotesque + Plus Jakarta Sans | Disetujui (Bricolage Grotesque + Plus Jakarta Sans, ditambah JetBrains Mono untuk label/angka) |
-| Pengelola konten | File MDX/JSON di repo, CMS ditentukan di Fase 5 | Disetujui (MDX/JSON di repo, opsi CMS dipilih di Fase 5) |
+| Pengelola konten | File MDX/JSON di repo, CMS ditentukan di Fase 5 | Disetujui (v0.3): Supabase (PostgreSQL + Auth + Storage) + Dashboard Admin `/admin` |
 | Hosting | Vercel atau Cloudflare Pages (gratis) | Vercel (tier gratis) |
 | Splash: tema gelap (navy) atau terang | Gelap, supaya mulus ke hero | Disetujui: Gelap (navy), ditunda ke Fase 9 |
 | Versi bahasa Inggris | Tidak di v1 | Disetujui: Tidak di v1 |

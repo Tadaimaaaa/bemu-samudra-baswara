@@ -30,10 +30,11 @@ create index if not exists idx_sertifikat_penerima_lookup
 
 grant select on public.sertifikat_kegiatan to anon, authenticated;
 grant insert, update, delete on public.sertifikat_kegiatan to authenticated;
+grant select, insert, update, delete on public.sertifikat_kegiatan to service_role;
 
 -- Tabel penerima TIDAK diberikan akses select ke anon agar daftar mahasiswa tetap privat;
--- verifikasi publik dilakukan via service role atau RPC SECURITY DEFINER di bawah.
-grant select, insert, update, delete on public.sertifikat_penerima to authenticated;
+-- verifikasi publik dilakukan via RPC SECURITY DEFINER atau service role.
+grant select, insert, update, delete on public.sertifikat_penerima to authenticated, service_role;
 
 alter table public.sertifikat_kegiatan enable row level security;
 alter table public.sertifikat_penerima enable row level security;
@@ -110,4 +111,4 @@ as $$
   limit 10;
 $$;
 
-grant execute on function public.cek_kelayakan_sertifikat(uuid, text, text) to anon, authenticated;
+grant execute on function public.cek_kelayakan_sertifikat(uuid, text, text) to anon, authenticated, service_role;

@@ -49,10 +49,39 @@ export async function POST(request: NextRequest) {
   const nimNorm = nim ? nim.trim().toLowerCase() : null;
 
   let matches: SertifikatLookupRow[] = [];
+  let resolvedByRpc = false;
+  let lastErrorMessage: string | null = null;
 
-  const serviceClient = createSupabaseServiceClient();
+  const publicClient = createSupabasePublicClient();
+  if (publicClient) {
+    const { data, error } = await publicClient.rpc("cek_kelayakan_sertifikat", {
+      p_kegiatan_id: kegiatan_id,
+      p_nama: nama,
+      p_nim: nim ?? null,
+    });
 
-  if (serviceClient) {
+    if (!error) {
+      matches = Array.isArray(data) ? (data as SertifikatLookupRow[]) : [];
+      resolvedByRpc = true;
+    } else {
+      lastErrorMessage = error.message;
+    }
+  }
+
+  if (!resolvedByRpc) {
+    const serviceClient = createSupabaseServiceClient();
+    if (!serviceClient) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: lastErrorMessage
+            ? `Layanan verifikasi sertifikat belum tersedia: ${lastErrorMessage}`
+            : "Koneksi database sertifikat belum dikonfigurasi.",
+        },
+        { status: 503 }
+      );
+    }
+
     const { data: kegiatan, error: kegiatanError } = await serviceClient
       .from("sertifikat_kegiatan")
       .select("id, nama, tema, tanggal, penyelenggara, kode_nomor, aktif")
@@ -119,32 +148,6 @@ export async function POST(request: NextRequest) {
       kegiatan_penyelenggara: String(kegiatan.penyelenggara),
       kegiatan_kode_nomor: kegiatan.kode_nomor ? String(kegiatan.kode_nomor) : null,
     }));
-  } else {
-    const publicClient = createSupabasePublicClient();
-    if (!publicClient) {
-      return NextResponse.json(
-        { ok: false, message: "Koneksi database sertifikat belum dikonfigurasi." },
-        { status: 503 }
-      );
-    }
-
-    const { data, error } = await publicClient.rpc("cek_kelayakan_sertifikat", {
-      p_kegiatan_id: kegiatan_id,
-      p_nama: nama,
-      p_nim: nim ?? null,
-    });
-
-    if (error) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message: `Layanan verifikasi sertifikat belum tersedia: ${error.message}`,
-        },
-        { status: 503 }
-      );
-    }
-
-    matches = Array.isArray(data) ? (data as SertifikatLookupRow[]) : [];
   }
 
   if (matches.length === 0) {

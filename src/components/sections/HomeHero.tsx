@@ -64,26 +64,16 @@ export function HomeHero() {
           clearProps: "transform,opacity",
         })
           .from(
-            ".hero-word-1",
+            ".hero-word-line",
             {
               yPercent: 110,
-              rotate: 2,
+              rotate: 1.5,
               opacity: 0,
               duration: 0.9,
+              stagger: 0.1,
               clearProps: "transform,opacity",
             },
             "-=0.4"
-          )
-          .from(
-            ".hero-word-2",
-            {
-              yPercent: 110,
-              rotate: -1.5,
-              opacity: 0,
-              duration: 0.9,
-              clearProps: "transform,opacity",
-            },
-            "-=0.72"
           )
           .from(
             ".hero-gold-sweep",
@@ -355,20 +345,23 @@ export function HomeHero() {
 
         {/* Tipografi utama monumental di atas putih */}
         <div className="mt-4 md:mt-2">
-          <p className="hero-eyebrow hero-fade text-ink-muted font-mono text-xs tracking-[0.16em] uppercase">
-            Kabinet
+          <p className="hero-eyebrow hero-fade text-ink-muted font-mono text-xs tracking-[0.14em] uppercase">
+            {siteConfig.cabinetName} · {siteConfig.campus}
           </p>
-          <h1 className="text-display-xl text-navy-950 mt-2 font-medium">
+          <h1 className="font-display text-navy-950 mt-2 text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
             <span className="hero-scroll-left block overflow-hidden pb-1">
-              <span className="hero-word-1 hero-fade block">Samudra</span>
+              <span className="hero-word-line hero-fade block">Badan</span>
             </span>
-            <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[9%]">
-              <span className="hero-word-2 hero-fade relative inline-block px-1.5 italic font-normal">
+            <span className="block overflow-hidden py-1 md:pl-[5%]">
+              <span className="hero-word-line hero-fade block">Eksekutif</span>
+            </span>
+            <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[10%]">
+              <span className="hero-word-line hero-fade relative inline-block px-1.5 font-normal italic">
                 <span
                   aria-hidden="true"
                   className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"
                 />
-                <span>Baswara</span>
+                <span>Mahasiswa</span>
               </span>
             </span>
           </h1>

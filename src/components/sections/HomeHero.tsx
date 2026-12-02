@@ -291,9 +291,9 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
       </svg>
 
       <Container className="relative py-4 md:py-6">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Kolom kiri: Logo + Kabinet Samudra Baswara + Badan Eksekutif Mahasiswa + Tagline & CTA */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <div ref={eyebrowLogoRef} className="hero-eyebrow hero-fade flex items-center gap-3">
               <CabinetLogoSlot variant="full-color" className="h-9 w-9 shrink-0" />
               <p className="text-navy-950 font-sans text-sm font-semibold tracking-tight sm:text-base">
@@ -301,7 +301,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
               </p>
             </div>
 
-            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.75rem,6.5vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.025em]">
+            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.6rem,5.8vw,5.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
               <span className="hero-scroll-left block overflow-hidden pb-1">
                 <span className="hero-word-line hero-fade block">Badan</span>
               </span>
@@ -337,28 +337,29 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
           </div>
 
           {/* Kolom kanan: Foto Kepengurusan */}
-          <div ref={photoFrameRef} className="hero-fade lg:col-span-5">
+          <div ref={photoFrameRef} className="hero-fade lg:col-span-6">
             <figure className="space-y-3">
-              {heroFotoUrl ? (
-                <div className="border-line bg-navy-100 relative aspect-[4/3] w-full overflow-hidden border">
+              <div className="border-line bg-navy-900 relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border lg:min-h-[420px]">
+                {heroFotoUrl ? (
                   <Image
                     src={heroFotoUrl}
                     alt={`Foto bersama kepengurusan ${siteConfig.cabinetName}`}
                     fill
                     priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    sizes="(max-width: 1024px) 100vw, 48vw"
                     className="object-cover"
                   />
-                </div>
-              ) : (
-                <Placeholder
-                  text="FOTO: Foto bersama kepengurusan Kabinet Samudra Baswara 2026/2027 (rasio 4:3, unggah via /admin/identitas)"
-                  variant="photo"
-                  surface="light"
-                  aspectClass="aspect-[4/3]"
-                />
-              )}
-              <figcaption className="text-ink-muted flex items-center justify-between gap-2 text-xs">
+                ) : (
+                  <Placeholder
+                    text="FOTO: Foto bersama kepengurusan Kabinet Samudra Baswara 2026/2027 (rasio 4:3, unggah via /admin/identitas)"
+                    variant="photo"
+                    surface="light"
+                    aspectClass="h-full min-h-[280px] lg:min-h-[420px]"
+                    className="border-0"
+                  />
+                )}
+              </div>
+              <figcaption className="text-ink-muted flex items-center justify-between gap-2 px-1 text-xs">
                 <span>
                   Kepengurusan {siteConfig.cabinetName} · {siteConfig.period}
                 </span>

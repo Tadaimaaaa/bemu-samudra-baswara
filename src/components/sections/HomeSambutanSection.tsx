@@ -31,8 +31,8 @@ export function HomeSambutanSection({ nama, fotoUrl, sambutan }: HomeSambutanSec
       <Container>
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Kolom kiri: Potret resmi Presiden Mahasiswa & identitas jabatan */}
-          <ScrollReveal variant="up" className="lg:col-span-5">
-            <figure className="space-y-4">
+          <ScrollReveal variant="up" className="lg:col-span-4">
+            <figure className="mx-auto max-w-[280px] space-y-4 sm:max-w-[320px] lg:mx-0">
               <div className="border-line bg-navy-900 relative aspect-[3/4] w-full overflow-hidden rounded-[24px] border">
                 {fotoUrl ? (
                   <Image
@@ -43,7 +43,7 @@ export function HomeSambutanSection({ nama, fotoUrl, sambutan }: HomeSambutanSec
                         : `Potret resmi Presiden Mahasiswa ${siteConfig.cabinetName}`
                     }
                     fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    sizes="(max-width: 1024px) 320px, 320px"
                     className="object-cover object-top"
                   />
                 ) : (
@@ -51,7 +51,7 @@ export function HomeSambutanSection({ nama, fotoUrl, sambutan }: HomeSambutanSec
                     text="FOTO: Potret resmi Presiden Mahasiswa Kabinet Samudra Baswara 2026/2027 (rasio 3:4, unggah via /admin/identitas)"
                     variant="photo"
                     surface="light"
-                    aspectClass="h-full min-h-[340px] lg:min-h-[440px]"
+                    aspectClass="h-full min-h-[320px]"
                     className="border-0"
                   />
                 )}
@@ -74,7 +74,7 @@ export function HomeSambutanSection({ nama, fotoUrl, sambutan }: HomeSambutanSec
           </ScrollReveal>
 
           {/* Kolom kanan: Teks sambutan editorial */}
-          <ScrollReveal variant="up" delay={0.08} className="lg:col-span-7">
+          <ScrollReveal variant="up" delay={0.08} className="lg:col-span-8">
             <div className="flex items-start gap-4">
               <div aria-hidden="true" className="mt-1 flex gap-1.5">
                 <span className="bg-navy-950 block h-9 w-[2px]" />

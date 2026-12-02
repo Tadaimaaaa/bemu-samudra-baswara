@@ -1,0 +1,208 @@
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  normalizeNamaSertifikat,
+  sertifikatCekRequestSchema,
+  type SertifikatVerifiedData,
+} from "@/lib/content-schemas";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
+
+interface SertifikatLookupRow {
+  id: string;
+  nama: string;
+  nim: string | null;
+  peran: string;
+  nomor_sertifikat: string | null;
+  layak: boolean;
+  catatan_kelayakan: string | null;
+  kegiatan_nama: string;
+  kegiatan_tema: string | null;
+  kegiatan_tanggal: string;
+  kegiatan_penyelenggara: string;
+  kegiatan_kode_nomor: string | null;
+}
+
+export async function POST(request: NextRequest) {
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { ok: false, message: "Format permintaan tidak valid." },
+      { status: 400 }
+    );
+  }
+
+  const parsed = sertifikatCekRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: parsed.error.issues[0]?.message ?? "Periksa kembali data yang dimasukkan.",
+      },
+      { status: 400 }
+    );
+  }
+
+  const { kegiatan_id, nama, nim } = parsed.data;
+  const namaNorm = normalizeNamaSertifikat(nama);
+  const nimNorm = nim ? nim.trim().toLowerCase() : null;
+
+  let matches: SertifikatLookupRow[] = [];
+
+  const serviceClient = createSupabaseServiceClient();
+
+  if (serviceClient) {
+    const { data: kegiatan, error: kegiatanError } = await serviceClient
+      .from("sertifikat_kegiatan")
+      .select("id, nama, tema, tanggal, penyelenggara, kode_nomor, aktif")
+      .eq("id", kegiatan_id)
+      .maybeSingle();
+
+    if (kegiatanError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: `Layanan verifikasi sertifikat belum tersedia: ${kegiatanError.message}`,
+        },
+        { status: 503 }
+      );
+    }
+
+    if (!kegiatan || !kegiatan.aktif) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Kegiatan tidak ditemukan atau periode pencetakan sertifikat sudah ditutup.",
+        },
+        { status: 404 }
+      );
+    }
+
+    const { data: penerimaRows, error: penerimaError } = await serviceClient
+      .from("sertifikat_penerima")
+      .select("id, nama, nim, peran, nomor_sertifikat, layak, catatan_kelayakan")
+      .eq("kegiatan_id", kegiatan.id)
+      .eq("nama_normalized", namaNorm)
+      .limit(10);
+
+    if (penerimaError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: `Gagal memeriksa daftar kelayakan: ${penerimaError.message}`,
+        },
+        { status: 503 }
+      );
+    }
+
+    const filteredRows = (penerimaRows ?? []).filter((row) => {
+      if (!nimNorm) return true;
+      return (
+        String(row.nim ?? "")
+          .trim()
+          .toLowerCase() === nimNorm
+      );
+    });
+
+    matches = filteredRows.map((row) => ({
+      id: String(row.id),
+      nama: String(row.nama),
+      nim: row.nim ? String(row.nim) : null,
+      peran: String(row.peran || "Peserta"),
+      nomor_sertifikat: row.nomor_sertifikat ? String(row.nomor_sertifikat) : null,
+      layak: Boolean(row.layak),
+      catatan_kelayakan: row.catatan_kelayakan ? String(row.catatan_kelayakan) : null,
+      kegiatan_nama: String(kegiatan.nama),
+      kegiatan_tema: kegiatan.tema ? String(kegiatan.tema) : null,
+      kegiatan_tanggal: String(kegiatan.tanggal),
+      kegiatan_penyelenggara: String(kegiatan.penyelenggara),
+      kegiatan_kode_nomor: kegiatan.kode_nomor ? String(kegiatan.kode_nomor) : null,
+    }));
+  } else {
+    const publicClient = createSupabasePublicClient();
+    if (!publicClient) {
+      return NextResponse.json(
+        { ok: false, message: "Koneksi database sertifikat belum dikonfigurasi." },
+        { status: 503 }
+      );
+    }
+
+    const { data, error } = await publicClient.rpc("cek_kelayakan_sertifikat", {
+      p_kegiatan_id: kegiatan_id,
+      p_nama: nama,
+      p_nim: nim ?? null,
+    });
+
+    if (error) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: `Layanan verifikasi sertifikat belum tersedia: ${error.message}`,
+        },
+        { status: 503 }
+      );
+    }
+
+    matches = Array.isArray(data) ? (data as SertifikatLookupRow[]) : [];
+  }
+
+  if (matches.length === 0) {
+    return NextResponse.json({
+      ok: true,
+      status: "tidak_ditemukan",
+      message:
+        "Nama Anda belum terdaftar pada daftar peserta kegiatan ini. Periksa kembali ejaan nama lengkap (atau NIM jika diisi) lalu coba lagi, atau hubungi panitia.",
+    });
+  }
+
+  if (matches.length > 1) {
+    return NextResponse.json({
+      ok: true,
+      status: "butuh_nim",
+      message: nimNorm
+        ? "Masih ditemukan lebih dari satu data dengan nama dan NIM tersebut. Silakan hubungi panitia untuk verifikasi manual."
+        : "Ditemukan lebih dari satu peserta dengan nama yang sama. Masukkan NIM Anda untuk memastikan data yang tepat.",
+    });
+  }
+
+  const match = matches[0]!;
+
+  if (!match.layak) {
+    return NextResponse.json({
+      ok: true,
+      status: "tidak_layak",
+      nama: match.nama,
+      peran: match.peran,
+      catatan_kelayakan: match.catatan_kelayakan,
+      message:
+        "Nama Anda terdaftar pada kegiatan ini, namun belum memenuhi syarat kelayakan untuk mencetak sertifikat.",
+    });
+  }
+
+  const kodeNomor = match.kegiatan_kode_nomor?.trim();
+  const nomorSertifikat =
+    match.nomor_sertifikat?.trim() ||
+    (kodeNomor
+      ? `${kodeNomor}/${match.id.slice(0, 6).toUpperCase()}`
+      : `BEMU-SERT/${match.id.slice(0, 8).toUpperCase()}`);
+
+  const sertifikat: SertifikatVerifiedData = {
+    id: match.id,
+    nama: match.nama,
+    nim: match.nim,
+    peran: match.peran,
+    nomor_sertifikat: nomorSertifikat,
+    kegiatan_nama: match.kegiatan_nama,
+    kegiatan_tema: match.kegiatan_tema,
+    kegiatan_tanggal: match.kegiatan_tanggal,
+    kegiatan_penyelenggara: match.kegiatan_penyelenggara,
+  };
+
+  return NextResponse.json({
+    ok: true,
+    status: "layak",
+    message: "Selamat! Anda dinyatakan layak menerima sertifikat kegiatan ini.",
+    sertifikat,
+  });
+}

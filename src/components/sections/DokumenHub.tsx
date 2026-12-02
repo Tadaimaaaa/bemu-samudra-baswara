@@ -1,20 +1,55 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { ArrowLeft, Award, Download, Eye, FileText, Search, Shapes } from "lucide-react";
-import type { Dokumen, KementerianLogo } from "@/lib/content-schemas";
+import { useState, type FormEvent } from "react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Award,
+  Download,
+  Eye,
+  FileText,
+  Search,
+  Shapes,
+} from "lucide-react";
+import type {
+  Dokumen,
+  KementerianLogo,
+  SertifikatKegiatan,
+  SertifikatVerifiedData,
+} from "@/lib/content-schemas";
 import { siteConfig } from "@/lib/site";
 import { formatFileSizeKB, formatTanggalIndonesia } from "@/lib/format";
 import { Container } from "@/components/ui/Container";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { PageHeaderBand } from "@/components/sections/PageHeaderBand";
+import { SertifikatTemplatePreview } from "@/components/sections/SertifikatTemplatePreview";
 
 type HubCategory = "logo" | "dokumen" | "sertifikat";
+
+type CertCheckState =
+  | {
+      status: "layak";
+      message: string;
+      sertifikat: SertifikatVerifiedData;
+    }
+  | {
+      status: "tidak_layak";
+      message: string;
+      nama: string;
+      peran: string;
+      catatan_kelayakan: string | null;
+    }
+  | {
+      status: "tidak_ditemukan" | "butuh_nim" | "error";
+      message: string;
+    }
+  | null;
 
 interface DokumenHubProps {
   docs: readonly Dokumen[];
   kementerianLogos: readonly KementerianLogo[];
+  sertifikatKegiatan: readonly SertifikatKegiatan[];
 }
 
 function getFileExtensionLabel(url: string): string {
@@ -36,9 +71,15 @@ function isImageUrl(url: string): boolean {
   );
 }
 
-export function DokumenHub({ docs, kementerianLogos }: DokumenHubProps) {
+export function DokumenHub({ docs, kementerianLogos, sertifikatKegiatan }: DokumenHubProps) {
   const [selected, setSelected] = useState<HubCategory | null>(null);
-  const [certQuery, setCertQuery] = useState("");
+  const [selectedKegiatanId, setSelectedKegiatanId] = useState<string>(
+    sertifikatKegiatan[0]?.id ?? ""
+  );
+  const [namaInput, setNamaInput] = useState("");
+  const [nimInput, setNimInput] = useState("");
+  const [checkingCert, setCheckingCert] = useState(false);
+  const [certResult, setCertResult] = useState<CertCheckState>(null);
 
   const logoDocs = docs.filter((d) => d.kategori.trim().toLowerCase() === "logo");
   const sertifikatDocs = docs.filter((d) => d.kategori.trim().toLowerCase() === "sertifikat");
@@ -86,16 +127,98 @@ export function DokumenHub({ docs, kementerianLogos }: DokumenHubProps) {
     {
       id: "sertifikat" as const,
       title: "Sertifikat",
-      desc: "Unduh e-sertifikat kepanitiaan, peserta kegiatan, dan penghargaan resmi BEMU.",
-      count: `${sertifikatDocs.length} sertifikat`,
+      desc: "Pilih kegiatan (mis. HIRM), cek kelayakan nama peserta, dan cetak e-sertifikat resmi.",
+      count:
+        sertifikatKegiatan.length > 0
+          ? `${sertifikatKegiatan.length} kegiatan`
+          : `${sertifikatDocs.length} sertifikat`,
       icon: Award,
     },
   ] as const;
 
-  const trimmedQuery = certQuery.trim().toLowerCase();
-  const filteredSertifikat = trimmedQuery
-    ? sertifikatDocs.filter((item) => item.judul.toLowerCase().includes(trimmedQuery))
-    : sertifikatDocs;
+  const activeKegiatanId = sertifikatKegiatan.some((item) => item.id === selectedKegiatanId)
+    ? selectedKegiatanId
+    : (sertifikatKegiatan[0]?.id ?? "");
+
+  const handleCheckSertifikat = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!activeKegiatanId) return;
+
+    setCheckingCert(true);
+    setCertResult(null);
+
+    try {
+      const response = await fetch("/api/sertifikat/cek", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kegiatan_id: activeKegiatanId,
+          nama: namaInput,
+          nim: nimInput.trim() || null,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        status?: "layak" | "tidak_layak" | "tidak_ditemukan" | "butuh_nim";
+        message?: string;
+        nama?: string;
+        peran?: string;
+        catatan_kelayakan?: string | null;
+        sertifikat?: SertifikatVerifiedData;
+      };
+
+      if (!response.ok || !payload.ok || !payload.status) {
+        setCertResult({
+          status: "error",
+          message: payload.message ?? "Gagal memverifikasi kelayakan sertifikat.",
+        });
+        return;
+      }
+
+      if (payload.status === "layak" && payload.sertifikat) {
+        setCertResult({
+          status: "layak",
+          message: payload.message ?? "Layak menerima sertifikat.",
+          sertifikat: payload.sertifikat,
+        });
+        return;
+      }
+
+      if (payload.status === "tidak_layak") {
+        setCertResult({
+          status: "tidak_layak",
+          message:
+            payload.message ??
+            "Nama Anda terdaftar, namun belum memenuhi syarat kelayakan sertifikat.",
+          nama: payload.nama ?? namaInput,
+          peran: payload.peran ?? "Peserta",
+          catatan_kelayakan: payload.catatan_kelayakan ?? null,
+        });
+        return;
+      }
+
+      if (payload.status === "tidak_ditemukan" || payload.status === "butuh_nim") {
+        setCertResult({
+          status: payload.status,
+          message: payload.message ?? "Silakan periksa kembali data Anda.",
+        });
+        return;
+      }
+
+      setCertResult({
+        status: "error",
+        message: payload.message ?? "Data sertifikat tidak lengkap.",
+      });
+    } catch {
+      setCertResult({
+        status: "error",
+        message: "Tidak dapat terhubung ke server verifikasi. Coba beberapa saat lagi.",
+      });
+    } finally {
+      setCheckingCert(false);
+    }
+  };
 
   const selectCategory = (cat: HubCategory) => {
     setSelected(cat);
@@ -468,98 +591,285 @@ export function DokumenHub({ docs, kementerianLogos }: DokumenHubProps) {
 
           {/* KATEGORI 3: SERTIFIKAT */}
           {selected === "sertifikat" && (
-            <div className="space-y-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <h2 className="font-display text-navy-950 text-2xl font-bold">
-                    Sertifikat Kegiatan
-                  </h2>
-                  <p className="text-ink-muted mt-1 text-sm">
-                    Cari nama penerima atau kegiatan untuk melihat dan mengunduh sertifikat resmi.
-                  </p>
-                </div>
-
-                {sertifikatDocs.length > 0 && (
-                  <div className="relative w-full sm:w-72">
-                    <Search
-                      className="text-ink-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
-                      value={certQuery}
-                      onChange={(e) => setCertQuery(e.target.value)}
-                      placeholder="Cari nama atau acara..."
-                      aria-label="Cari sertifikat"
-                      className="border-line bg-paper text-ink focus:border-navy-800 min-h-[42px] w-full rounded-xl border py-2 pr-3.5 pl-10 text-sm focus:outline-none"
-                    />
-                  </div>
-                )}
+            <div className="space-y-8">
+              <div>
+                <h2 className="font-display text-navy-950 text-2xl font-bold">
+                  Verifikasi Kelayakan &amp; Cetak E-Sertifikat
+                </h2>
+                <p className="text-ink-muted mt-1 text-sm">
+                  Pilih kegiatan yang diikuti (contoh: HIRM), lalu masukkan nama lengkap Anda untuk
+                  mengecek kelayakan dan mencetak sertifikat resmi.
+                </p>
               </div>
 
-              {sertifikatDocs.length === 0 ? (
+              {sertifikatKegiatan.length === 0 ? (
                 <Placeholder
-                  text="[ISI: belum ada sertifikat yang diunggah. Pengurus dapat mengunggahnya di /admin/dokumen dengan memilih kategori Sertifikat.]"
+                  text="[ISI: belum ada kegiatan e-sertifikat yang dibuka. Pengurus dapat menambahkan kegiatan dan daftar peserta yang layak di /admin/sertifikat.]"
                   variant="block"
                   surface="light"
                 />
-              ) : filteredSertifikat.length === 0 ? (
-                <p className="text-ink-muted border-line rounded-2xl border p-6 text-sm">
-                  Tidak ditemukan sertifikat yang cocok dengan kata kunci &ldquo;{certQuery}&rdquo;.
-                </p>
               ) : (
-                <div className="space-y-3">
-                  {filteredSertifikat.map((cert) => (
-                    <article
-                      key={cert.id}
-                      className="border-line bg-paper flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+                <form
+                  onSubmit={handleCheckSertifikat}
+                  className="border-line bg-paper-2/70 space-y-6 rounded-2xl border p-5 sm:p-7"
+                >
+                  {/* Langkah 1: Pilih Kegiatan */}
+                  <div className="space-y-3">
+                    <label
+                      htmlFor="sertifikat-kegiatan-select"
+                      className="text-label text-navy-800 block font-semibold"
                     >
-                      <div className="flex items-start gap-4">
-                        <div className="border-line bg-paper-2 text-navy-800 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border">
-                          <Award className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                        </div>
-                        <div>
-                          <div className="text-ink-muted flex flex-wrap items-center gap-2 text-xs uppercase">
-                            <span className="text-navy-800 font-semibold">Sertifikat</span>
-                            <span>·</span>
-                            <time dateTime={cert.tanggal}>
-                              {formatTanggalIndonesia(cert.tanggal)}
-                            </time>
-                            <span>·</span>
-                            <span>
-                              {getFileExtensionLabel(cert.berkas_url)}{" "}
-                              {formatFileSizeKB(cert.ukuran_kb)}
-                            </span>
-                          </div>
-                          <h3 className="font-display text-navy-950 mt-1 text-lg font-bold">
-                            {cert.judul}
-                          </h3>
-                        </div>
-                      </div>
+                      1. Pilih Kegiatan
+                    </label>
 
-                      <div className="flex shrink-0 items-center gap-2">
-                        <a
-                          href={cert.berkas_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="border-line text-navy-950 hover:border-navy-800 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-4 text-xs font-semibold transition-colors"
-                        >
-                          <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Lihat</span>
-                        </a>
-                        <a
-                          href={cert.berkas_url}
-                          download
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="bg-navy-950 text-paper hover:bg-gold-500 hover:text-navy-950 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-colors"
-                        >
-                          <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Unduh</span>
-                        </a>
-                      </div>
-                    </article>
-                  ))}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {sertifikatKegiatan.map((keg) => {
+                        const active = keg.id === activeKegiatanId;
+                        return (
+                          <button
+                            key={keg.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedKegiatanId(keg.id);
+                              setCertResult(null);
+                            }}
+                            aria-pressed={active}
+                            className={`cursor-pointer rounded-xl border p-4 text-left transition-all ${
+                              active
+                                ? "border-navy-950 bg-navy-950 text-paper shadow-xs"
+                                : "border-line bg-paper text-ink hover:border-navy-800"
+                            }`}
+                          >
+                            <p
+                              className={`text-[11px] font-semibold tracking-wider uppercase ${
+                                active ? "text-gold-400" : "text-ink-muted"
+                              }`}
+                            >
+                              {formatTanggalIndonesia(keg.tanggal)}
+                            </p>
+                            <p
+                              className={`font-display mt-1 text-base font-bold ${
+                                active ? "text-paper" : "text-navy-950"
+                              }`}
+                            >
+                              {keg.nama}
+                            </p>
+                            {keg.tema && (
+                              <p
+                                className={`mt-1 line-clamp-1 text-xs ${
+                                  active ? "text-paper/80" : "text-ink-muted"
+                                }`}
+                              >
+                                {keg.tema}
+                              </p>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <select
+                      id="sertifikat-kegiatan-select"
+                      value={activeKegiatanId}
+                      onChange={(e) => {
+                        setSelectedKegiatanId(e.target.value);
+                        setCertResult(null);
+                      }}
+                      className="sr-only"
+                      aria-label="Pilih kegiatan sertifikat"
+                    >
+                      {sertifikatKegiatan.map((keg) => (
+                        <option key={keg.id} value={keg.id}>
+                          {keg.nama} ({formatTanggalIndonesia(keg.tanggal)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Langkah 2: Masukkan Nama (& NIM Opsional) */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+                    <div className="sm:col-span-7">
+                      <label
+                        htmlFor="sertifikat-nama"
+                        className="text-label text-navy-800 block font-semibold"
+                      >
+                        2. Masukkan Nama Lengkap
+                      </label>
+                      <input
+                        id="sertifikat-nama"
+                        type="text"
+                        required
+                        value={namaInput}
+                        onChange={(e) => {
+                          setNamaInput(e.target.value);
+                          setCertResult(null);
+                        }}
+                        placeholder="Contoh: Ahmad Fauzan"
+                        className="border-line bg-paper text-ink focus:border-navy-800 mt-1.5 min-h-[46px] w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-5">
+                      <label
+                        htmlFor="sertifikat-nim"
+                        className="text-label text-navy-800 block font-semibold"
+                      >
+                        NIM{" "}
+                        <span className="text-ink-muted font-normal">
+                          (opsional / jika nama sama)
+                        </span>
+                      </label>
+                      <input
+                        id="sertifikat-nim"
+                        type="text"
+                        value={nimInput}
+                        onChange={(e) => {
+                          setNimInput(e.target.value);
+                          setCertResult(null);
+                        }}
+                        placeholder="Contoh: 23101152610001"
+                        className={`bg-paper text-ink focus:border-navy-800 mt-1.5 min-h-[46px] w-full rounded-xl border px-4 py-2.5 text-sm focus:outline-none ${
+                          certResult?.status === "butuh_nim"
+                            ? "border-navy-950 ring-gold-500/40 ring-2"
+                            : "border-line"
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-ink-muted text-xs">
+                      Sistem akan memeriksa kelayakan Anda pada daftar peserta resmi sebelum
+                      mencetak e-sertifikat.
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={checkingCert || !activeKegiatanId}
+                      className="bg-navy-950 text-paper hover:bg-gold-500 hover:text-navy-950 inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-xs font-semibold tracking-wider uppercase transition-colors disabled:opacity-60"
+                    >
+                      <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      <span>
+                        {checkingCert
+                          ? "Memeriksa Kelayakan..."
+                          : "Cek Kelayakan & Cetak Sertifikat"}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Hasil Verifikasi */}
+              {certResult && certResult.status === "layak" && (
+                <SertifikatTemplatePreview sertifikat={certResult.sertifikat} />
+              )}
+
+              {certResult && certResult.status === "tidak_layak" && (
+                <div
+                  role="status"
+                  className="border-navy-950/30 bg-gold-100 text-navy-950 flex items-start gap-3.5 rounded-2xl border p-5"
+                >
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} />
+                  <div className="space-y-1 text-sm">
+                    <p className="font-display text-base font-bold">
+                      Belum Memenuhi Syarat Kelayakan Sertifikat
+                    </p>
+                    <p>
+                      Peserta atas nama <strong>{certResult.nama}</strong> ({certResult.peran})
+                      terdaftar pada kegiatan ini, namun statusnya belum dinyatakan layak untuk
+                      mencetak sertifikat.
+                    </p>
+                    {certResult.catatan_kelayakan && (
+                      <p className="border-navy-950/20 mt-2 border-t pt-2 text-xs font-medium">
+                        Catatan Panitia: {certResult.catatan_kelayakan}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {certResult &&
+                (certResult.status === "tidak_ditemukan" ||
+                  certResult.status === "butuh_nim" ||
+                  certResult.status === "error") && (
+                  <div
+                    role="status"
+                    className={`flex items-start gap-3.5 rounded-2xl border p-5 text-sm ${
+                      certResult.status === "butuh_nim"
+                        ? "border-navy-950/30 bg-gold-100 text-navy-950"
+                        : "border-line bg-paper-2 text-navy-950"
+                    }`}
+                  >
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} />
+                    <p>{certResult.message}</p>
+                  </div>
+                )}
+
+              {/* Arsip berkas PDF/gambar sertifikat tambahan jika pengurus mengunggahnya via /admin/dokumen */}
+              {sertifikatDocs.length > 0 && (
+                <div className="border-line space-y-4 border-t pt-8">
+                  <div>
+                    <h3 className="font-display text-navy-950 text-lg font-bold">
+                      Arsip Berkas Sertifikat Tambahan ({sertifikatDocs.length})
+                    </h3>
+                    <p className="text-ink-muted text-xs">
+                      Berkas sertifikat kolektif atau lampiran PDF yang diunggah terpisah oleh
+                      pengurus.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {sertifikatDocs.map((cert) => (
+                      <article
+                        key={cert.id}
+                        className="border-line bg-paper flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="flex items-start gap-4">
+                          <div className="border-line bg-paper-2 text-navy-800 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border">
+                            <Award className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                          </div>
+                          <div>
+                            <div className="text-ink-muted flex flex-wrap items-center gap-2 text-xs uppercase">
+                              <span className="text-navy-800 font-semibold">Sertifikat</span>
+                              <span>·</span>
+                              <time dateTime={cert.tanggal}>
+                                {formatTanggalIndonesia(cert.tanggal)}
+                              </time>
+                              <span>·</span>
+                              <span>
+                                {getFileExtensionLabel(cert.berkas_url)}{" "}
+                                {formatFileSizeKB(cert.ukuran_kb)}
+                              </span>
+                            </div>
+                            <h4 className="font-display text-navy-950 mt-1 text-lg font-bold">
+                              {cert.judul}
+                            </h4>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          <a
+                            href={cert.berkas_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="border-line text-navy-950 hover:border-navy-800 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-4 text-xs font-semibold transition-colors"
+                          >
+                            <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Lihat</span>
+                          </a>
+                          <a
+                            href={cert.berkas_url}
+                            download
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-navy-950 text-paper hover:bg-gold-500 hover:text-navy-950 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-colors"
+                          >
+                            <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Unduh</span>
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

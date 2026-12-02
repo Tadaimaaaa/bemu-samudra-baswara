@@ -113,6 +113,32 @@ export const kementerianLogoSchema = z.object({
   urutan: z.number().int().default(0),
 });
 
+export function normalizeNamaSertifikat(nama: string): string {
+  return nama.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export const sertifikatKegiatanSchema = z.object({
+  id: z.string().uuid(),
+  nama: z.string().trim().min(1),
+  tema: optionalTrimmedString,
+  tanggal: z.string().regex(isoDateRegex),
+  penyelenggara: z.string().trim().min(1),
+  kode_nomor: optionalTrimmedString,
+  aktif: z.boolean().default(true),
+});
+
+export const sertifikatPenerimaSchema = z.object({
+  id: z.string().uuid(),
+  kegiatan_id: z.string().uuid(),
+  nama: z.string().trim().min(1),
+  nama_normalized: z.string().trim().min(1),
+  nim: optionalTrimmedString,
+  peran: z.string().trim().min(1),
+  nomor_sertifikat: optionalTrimmedString,
+  layak: z.boolean().default(true),
+  catatan_kelayakan: optionalTrimmedString,
+});
+
 // Skema input form Admin
 export const siteSettingsInputSchema = z.object({
   visi: optionalTrimmedString,
@@ -212,6 +238,48 @@ export const kementerianLogoInputSchema = z.object({
   urutan: z.coerce.number().int().min(0).max(9999).default(0),
 });
 
+export const sertifikatKegiatanInputSchema = z.object({
+  nama: z.string().trim().min(2, "Nama kegiatan minimal 2 karakter.").max(160),
+  tema: optionalTrimmedString,
+  tanggal: z.string().trim().regex(isoDateRegex, "Tanggal wajib berformat YYYY-MM-DD."),
+  penyelenggara: z
+    .string()
+    .trim()
+    .min(2, "Nama penyelenggara wajib diisi.")
+    .max(160)
+    .default('BEMU REMA UPI "YPTK" Padang'),
+  kode_nomor: optionalTrimmedString,
+  aktif: z.boolean().default(true),
+});
+
+export const sertifikatPenerimaInputSchema = z.object({
+  kegiatan_id: z.string().uuid("Pilih kegiatan yang valid."),
+  nama: z.string().trim().min(2, "Nama penerima minimal 2 karakter.").max(120),
+  nim: optionalTrimmedString,
+  peran: z.string().trim().min(2, "Peran penerima wajib diisi.").max(80).default("Peserta"),
+  nomor_sertifikat: optionalTrimmedString,
+  layak: z.boolean().default(true),
+  catatan_kelayakan: optionalTrimmedString,
+});
+
+export const sertifikatCekRequestSchema = z.object({
+  kegiatan_id: z.string().uuid("Pilih kegiatan terlebih dahulu."),
+  nama: z.string().trim().min(2, "Masukkan nama lengkap minimal 2 karakter.").max(120),
+  nim: optionalTrimmedString,
+});
+
+export interface SertifikatVerifiedData {
+  readonly id: string;
+  readonly nama: string;
+  readonly nim: string | null;
+  readonly peran: string;
+  readonly nomor_sertifikat: string;
+  readonly kegiatan_nama: string;
+  readonly kegiatan_tema: string | null;
+  readonly kegiatan_tanggal: string;
+  readonly kegiatan_penyelenggara: string;
+}
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type Pengurus = z.infer<typeof pengurusSchema>;
 export type Program = z.infer<typeof programSchema>;
@@ -220,3 +288,5 @@ export type GaleriFoto = z.infer<typeof galeriFotoSchema>;
 export type GaleriAlbum = z.infer<typeof galeriAlbumSchema>;
 export type Dokumen = z.infer<typeof dokumenSchema>;
 export type KementerianLogo = z.infer<typeof kementerianLogoSchema>;
+export type SertifikatKegiatan = z.infer<typeof sertifikatKegiatanSchema>;
+export type SertifikatPenerima = z.infer<typeof sertifikatPenerimaSchema>;

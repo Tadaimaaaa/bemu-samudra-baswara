@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Award,
   Briefcase,
   CheckCircle2,
   CircleAlert,
@@ -17,6 +18,7 @@ import {
   getKabarList,
   getPengurusList,
   getProgramList,
+  getSertifikatKegiatanList,
   getSiteSettings,
 } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
@@ -33,6 +35,7 @@ export default async function AdminHomePage() {
     kabarRes,
     galeriRes,
     dokumenRes,
+    sertifikatKegiatanRes,
     aspirasiTotalRes,
     aspirasiBaruRes,
   ] = await Promise.all([
@@ -42,6 +45,7 @@ export default async function AdminHomePage() {
     getKabarList(true),
     getGaleriAlbums(),
     getDokumenList(),
+    getSertifikatKegiatanList(true),
     supabase
       ? supabase.from("aspirasi").select("id", { count: "exact", head: true })
       : Promise.resolve({ count: 0 }),
@@ -93,6 +97,14 @@ export default async function AdminHomePage() {
       href: "/admin/dokumen",
       desc: "Berkas PDF AD/ART, SK, & laporan",
       icon: FileText,
+      badge: null as string | null,
+    },
+    {
+      label: "Sertifikat Kegiatan",
+      count: sertifikatKegiatanRes.data.length,
+      href: "/admin/sertifikat",
+      desc: "Kegiatan & daftar mahasiswa layak sertifikat",
+      icon: Award,
       badge: null as string | null,
     },
     {

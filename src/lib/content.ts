@@ -8,6 +8,7 @@ import {
   kementerianLogoSchema,
   pengurusSchema,
   programSchema,
+  sertifikatKegiatanSchema,
   siteSettingsSchema,
   type Dokumen,
   type GaleriAlbum,
@@ -15,6 +16,7 @@ import {
   type KementerianLogo,
   type Pengurus,
   type Program,
+  type SertifikatKegiatan,
   type SiteSettings,
 } from "@/lib/content-schemas";
 
@@ -299,6 +301,41 @@ export async function getKementerianLogoList(): Promise<ContentResult<Kementeria
   return {
     configured: true,
     data: parseArray(kementerianLogoSchema, data ?? []),
+    error: null,
+  };
+}
+
+export async function getSertifikatKegiatanList(
+  includeInactive = false
+): Promise<ContentResult<SertifikatKegiatan[]>> {
+  if (!isSupabaseConfigured()) {
+    return { configured: false, data: [], error: null };
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return { configured: false, data: [], error: null };
+  }
+
+  let query = supabase
+    .from("sertifikat_kegiatan")
+    .select("*")
+    .order("tanggal", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (!includeInactive) {
+    query = query.eq("aktif", true);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    return { configured: true, data: [], error: error.message };
+  }
+
+  return {
+    configured: true,
+    data: parseArray(sertifikatKegiatanSchema, data ?? []),
     error: null,
   };
 }

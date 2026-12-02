@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Award,
   Briefcase,
   Building2,
   ExternalLink,
@@ -55,6 +56,12 @@ const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: "Kabar & Berita", href: "/admin/kabar", icon: Newspaper, group: "Konten & Media" },
   { label: "Galeri Kegiatan", href: "/admin/galeri", icon: Images, group: "Konten & Media" },
   { label: "Dokumen Publik", href: "/admin/dokumen", icon: FileText, group: "Konten & Media" },
+  {
+    label: "Sertifikat Kegiatan",
+    href: "/admin/sertifikat",
+    icon: Award,
+    group: "Konten & Media",
+  },
   { label: "Aspirasi Masuk", href: "/admin/aspirasi", icon: Inbox, group: "Layanan" },
 ];
 

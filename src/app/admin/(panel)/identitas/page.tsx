@@ -24,6 +24,11 @@ export default async function AdminIdentitasPage() {
 
       <ActionForm action={updateIdentitasAction} submitLabel="Simpan Perubahan">
         <input type="hidden" name="existing_hero_foto_url" value={settings?.hero_foto_url ?? ""} />
+        <input
+          type="hidden"
+          name="existing_presma_foto_url"
+          value={settings?.presma_foto_url ?? ""}
+        />
         <div className="grid grid-cols-1 gap-6">
           <div className="border-line bg-paper-2 space-y-3 border p-4 sm:p-5">
             <label htmlFor="hero_foto" className="text-label text-ink-muted block">
@@ -57,6 +62,73 @@ export default async function AdminIdentitasPage() {
               accept="image/jpeg,image/png,image/webp,image/avif"
               className="border-line bg-paper text-ink block min-h-[44px] w-full rounded-sm border p-2 text-xs"
             />
+          </div>
+
+          <div className="border-line bg-paper-2 space-y-4 border p-4 sm:p-5">
+            <p className="text-label text-navy-900 font-semibold">
+              Sambutan Presiden Mahasiswa (Beranda)
+            </p>
+
+            <div>
+              <label htmlFor="presma_nama" className="text-label text-ink-muted block">
+                Nama Presiden Mahasiswa
+              </label>
+              <input
+                id="presma_nama"
+                name="presma_nama"
+                type="text"
+                defaultValue={settings?.presma_nama ?? ""}
+                placeholder="Nama lengkap Presiden Mahasiswa"
+                className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full rounded-sm border px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="space-y-3">
+              <label htmlFor="presma_foto" className="text-label text-ink-muted block">
+                Foto Potret Presiden Mahasiswa (rasio 3:4, maks 5 MB)
+              </label>
+              {settings?.presma_foto_url && (
+                <div className="space-y-2">
+                  <div className="border-line bg-navy-100 relative aspect-[3/4] w-full max-w-[200px] overflow-hidden border">
+                    <Image
+                      src={settings.presma_foto_url}
+                      alt="Foto Presiden Mahasiswa saat ini"
+                      fill
+                      sizes="200px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                  <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      name="hapus_presma_foto"
+                      className="border-line accent-navy-800 h-4 w-4"
+                    />
+                    <span>Hapus foto Presiden Mahasiswa saat ini</span>
+                  </label>
+                </div>
+              )}
+              <input
+                id="presma_foto"
+                name="presma_foto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                className="border-line bg-paper text-ink block min-h-[44px] w-full rounded-sm border p-2 text-xs"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="presma_sambutan" className="text-label text-ink-muted block">
+                Isi Sambutan Presiden Mahasiswa (pisahkan paragraf dengan baris kosong)
+              </label>
+              <textarea
+                id="presma_sambutan"
+                name="presma_sambutan"
+                rows={6}
+                defaultValue={settings?.presma_sambutan ?? ""}
+                className="border-line bg-paper text-ink mt-1.5 w-full rounded-sm border p-3 text-sm"
+              />
+            </div>
           </div>
 
           <div>

@@ -31,6 +31,9 @@ export const siteSettingsSchema = z.object({
   maps_url: optionalUrlOrPath,
   jam_layanan: optionalTrimmedString,
   hero_foto_url: optionalUrlOrPath,
+  presma_nama: optionalTrimmedString,
+  presma_foto_url: optionalUrlOrPath,
+  presma_sambutan: optionalTrimmedString,
   timeline: z.array(timelineItemSchema).default([]),
 });
 
@@ -122,6 +125,8 @@ export const siteSettingsInputSchema = z.object({
     .or(z.literal(""))
     .transform((v) => (v.length > 0 ? v : null)),
   jam_layanan: optionalTrimmedString,
+  presma_nama: optionalTrimmedString,
+  presma_sambutan: optionalTrimmedString,
   timelineRaw: z.string().optional().default(""),
 });
 

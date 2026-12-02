@@ -1,6 +1,7 @@
 import { getKabarList, getPengurusList, getProgramList, getSiteSettings } from "@/lib/content";
 import { SplashScreen } from "@/components/motion/SplashScreen";
 import { HomeHero } from "@/components/sections/HomeHero";
+import { HomeSambutanSection } from "@/components/sections/HomeSambutanSection";
 import { HomeManifesto } from "@/components/sections/HomeManifesto";
 import { HomeElementsShowcase } from "@/components/sections/HomeElementsShowcase";
 import { HomeProgramsSection } from "@/components/sections/HomeProgramsSection";
@@ -23,11 +24,20 @@ export default async function HomePage() {
 
   const manifestoText = settingsRes.data?.manifesto ?? DEFAULT_PHILOSOPHY_MANIFESTO;
   const heroFotoUrl = settingsRes.data?.hero_foto_url ?? null;
+  const presmaPengurus = pengurusRes.data.find(
+    (p) =>
+      p.jabatan.toLowerCase().includes("presiden mahasiswa") &&
+      !p.jabatan.toLowerCase().includes("wakil")
+  );
+  const presmaNama = settingsRes.data?.presma_nama ?? presmaPengurus?.nama ?? null;
+  const presmaFotoUrl = settingsRes.data?.presma_foto_url ?? presmaPengurus?.foto_url ?? null;
+  const presmaSambutan = settingsRes.data?.presma_sambutan ?? null;
 
   return (
     <>
       <SplashScreen />
       <HomeHero heroFotoUrl={heroFotoUrl} />
+      <HomeSambutanSection nama={presmaNama} fotoUrl={presmaFotoUrl} sambutan={presmaSambutan} />
       <HomeManifesto manifestoText={manifestoText} />
       <HomeElementsShowcase />
       <HomeProgramsSection programs={programRes.data} />

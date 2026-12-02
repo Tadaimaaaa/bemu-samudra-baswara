@@ -9,7 +9,6 @@ import { siteConfig } from "@/lib/site";
 import { Button } from "@/components/ui/Button";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { MagneticButton } from "@/components/motion/MagneticButton";
-import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,7 +20,6 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
   const waveRef = useRef<SVGSVGElement>(null);
-  const eyebrowLogoRef = useRef<HTMLDivElement>(null);
   const photoFrameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,10 +28,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
 
     const root = heroRef.current;
     let isCancelled = false;
-    let starTween: gsap.core.Tween | null = null;
-    let observer: IntersectionObserver | null = null;
     let removePointer: (() => void) | null = null;
-    let removeVisibility: (() => void) | null = null;
 
     const ctx = gsap.context(() => {}, root);
 
@@ -122,23 +117,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
           });
         }
 
-        // 3. Animasi berlapis logo kabinet di baris atas
-        if (eyebrowLogoRef.current) {
-          const cahaya = eyebrowLogoRef.current.querySelector('[data-part="cahaya"]');
-          if (cahaya) {
-            starTween = gsap.to(cahaya, {
-              scale: 1.1,
-              transformOrigin: "center center",
-              duration: 2.2,
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-              delay: 1.1,
-            });
-          }
-        }
-
-        // 4. Scroll-driven kinetic split pada kata Badan & Mahasiswa
+        // 3. Scroll-driven kinetic split pada kata Badan & Mahasiswa
         gsap.to(".hero-scroll-left", {
           xPercent: -3.5,
           ease: "none",
@@ -203,28 +182,6 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
           window.addEventListener("mousemove", onMove, { passive: true });
           removePointer = () => window.removeEventListener("mousemove", onMove);
         }
-
-        const syncPlayback = (inView: boolean) => {
-          const shouldPlay = inView && !document.hidden;
-          if (starTween) {
-            if (shouldPlay) starTween.play();
-            else starTween.pause();
-          }
-        };
-
-        let isInView = true;
-        observer = new IntersectionObserver(
-          (entries) => {
-            isInView = entries[0]?.isIntersecting ?? true;
-            syncPlayback(isInView);
-          },
-          { threshold: 0.05 }
-        );
-        observer.observe(root);
-
-        const onVisibility = () => syncPlayback(isInView);
-        document.addEventListener("visibilitychange", onVisibility);
-        removeVisibility = () => document.removeEventListener("visibilitychange", onVisibility);
       });
     };
 
@@ -241,8 +198,6 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
     return () => {
       isCancelled = true;
       removePointer?.();
-      removeVisibility?.();
-      observer?.disconnect();
       ctx.revert();
     };
   }, []);
@@ -291,10 +246,10 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
 
       <div className="relative w-full px-4 py-4 sm:px-6 md:py-6 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-          {/* Kolom kiri: Logo + Kabinet Samudra Baswara + Badan Eksekutif Mahasiswa + Tagline & CTA */}
+          {/* Kolom kiri: Kabinet Samudra Baswara + Badan Eksekutif Mahasiswa + Tagline & CTA */}
           <div className="lg:col-span-6">
-            <div ref={eyebrowLogoRef} className="hero-eyebrow hero-fade flex items-center gap-3">
-              <CabinetLogoSlot variant="full-color" className="h-10 w-10 shrink-0" />
+            <div className="hero-eyebrow hero-fade flex items-center gap-2.5">
+              <span aria-hidden="true" className="bg-gold-500 h-2.5 w-2.5 shrink-0 rounded-xs" />
               <p className="text-navy-950 font-sans text-base font-semibold tracking-tight sm:text-lg">
                 {siteConfig.cabinetName}
               </p>

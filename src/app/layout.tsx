@@ -35,8 +35,20 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const prePaintScript = `(function(){try{if(window.location.pathname!=="/")return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var q=window.location.search.indexOf("splash=1")!==-1;var s=window.sessionStorage.getItem("bemu_splash_seen")==="1";if(q||!s){document.documentElement.dataset.splashPending="1";}}catch(e){}})();`;
+
   return (
-    <html lang="id" className={`${newsreader.variable} ${jakarta.variable}`}>
+    <html
+      lang="id"
+      className={`${newsreader.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript }} />
+        <noscript>
+          <style>{`[data-splash-overlay]{display:none!important;}`}</style>
+        </noscript>
+      </head>
       <body className="flex min-h-screen flex-col">
         <SkipLink />
         <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>

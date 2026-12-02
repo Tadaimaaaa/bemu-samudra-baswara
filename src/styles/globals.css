@@ -198,8 +198,21 @@
   transform: scaleX(1);
 }
 
+/* Pre-paint Splash Screen Guard (mencegah FOUC saat JS belum siap atau sudah dilewati) */
+[data-splash-overlay] {
+  display: none;
+}
+
+html[data-splash-pending="1"] [data-splash-overlay] {
+  display: flex;
+}
+
 /* Menghormati prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
+  [data-splash-overlay] {
+    display: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }

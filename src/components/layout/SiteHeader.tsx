@@ -45,10 +45,12 @@ export function SiteHeader() {
             href="/"
             className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 py-1"
           >
-            <CabinetLogoSlot
-              variant="full-color"
-              className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-[1.06]"
-            />
+            <span data-navbar-logo="true" className="inline-flex shrink-0">
+              <CabinetLogoSlot
+                variant="full-color"
+                className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-[1.06]"
+              />
+            </span>
             <span className="flex flex-col leading-none">
               <span className="font-display text-navy-950 text-base font-bold tracking-tight">
                 {siteConfig.shortName}

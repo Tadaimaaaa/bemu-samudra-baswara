@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getSiteSettings } from "@/lib/content";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { updateIdentitasAction } from "@/app/admin/(panel)/identitas/actions";
@@ -22,7 +23,42 @@ export default async function AdminIdentitasPage() {
       </div>
 
       <ActionForm action={updateIdentitasAction} submitLabel="Simpan Perubahan">
+        <input type="hidden" name="existing_hero_foto_url" value={settings?.hero_foto_url ?? ""} />
         <div className="grid grid-cols-1 gap-6">
+          <div className="border-line bg-paper-2 space-y-3 border p-4 sm:p-5">
+            <label htmlFor="hero_foto" className="text-label text-ink-muted block">
+              Foto Bersama Kepengurusan (Hero Beranda, rasio 4:3, maks 5 MB)
+            </label>
+            {settings?.hero_foto_url && (
+              <div className="space-y-2">
+                <div className="border-line relative aspect-[4/3] w-full max-w-xs overflow-hidden border bg-navy-100">
+                  <Image
+                    src={settings.hero_foto_url}
+                    alt="Foto kepengurusan saat ini"
+                    fill
+                    sizes="320px"
+                    className="object-cover"
+                  />
+                </div>
+                <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    name="hapus_hero_foto"
+                    className="border-line h-4 w-4 accent-navy-800"
+                  />
+                  <span>Hapus foto kepengurusan saat ini</span>
+                </label>
+              </div>
+            )}
+            <input
+              id="hero_foto"
+              name="hero_foto"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="border-line bg-paper text-ink block min-h-[44px] w-full rounded-sm border p-2 text-xs"
+            />
+          </div>
+
           <div>
             <label htmlFor="visi" className="text-label text-ink-muted block">
               Visi Resmi Kabinet

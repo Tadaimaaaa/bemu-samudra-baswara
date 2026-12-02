@@ -2,7 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdminUser } from "@/lib/admin-auth";
-import type { ActionState } from "@/lib/admin-upload";
+import {
+  getOptionalFile,
+  IMAGE_MIME_TYPES,
+  removeStorageFileIfOwned,
+  uploadStorageFile,
+  type ActionState,
+} from "@/lib/admin-upload";
 import { siteSettingsInputSchema, timelineItemSchema } from "@/lib/content-schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -56,6 +62,31 @@ export async function updateIdentitasAction(
     };
   }
 
+  const existingFotoUrl = String(formData.get("existing_hero_foto_url") ?? "").trim() || null;
+  const shouldClearFoto = formData.get("hapus_hero_foto") === "on";
+  const newFotoFile = getOptionalFile(formData, "hero_foto");
+
+  let heroFotoUrl: string | null = shouldClearFoto ? null : existingFotoUrl;
+
+  if (newFotoFile) {
+    try {
+      const uploaded = await uploadStorageFile(supabase, {
+        bucket: "media",
+        folder: "hero",
+        file: newFotoFile,
+        maxBytes: 5 * 1024 * 1024,
+        allowedTypes: IMAGE_MIME_TYPES,
+        label: "Foto kepengurusan Hero",
+      });
+      heroFotoUrl = uploaded.url;
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : "Gagal mengunggah foto kepengurusan.",
+      };
+    }
+  }
+
   const misi = parsed.data.misiRaw
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -73,6 +104,7 @@ export async function updateIdentitasAction(
     alamat_sekretariat: parsed.data.alamat_sekretariat,
     maps_url: parsed.data.maps_url,
     jam_layanan: parsed.data.jam_layanan,
+    hero_foto_url: heroFotoUrl,
     timeline,
   });
 
@@ -80,10 +112,14 @@ export async function updateIdentitasAction(
     return { ok: false, message: `Gagal menyimpan: ${error.message}` };
   }
 
+  if ((newFotoFile || shouldClearFoto) && existingFotoUrl && existingFotoUrl !== heroFotoUrl) {
+    await removeStorageFileIfOwned(supabase, "media", existingFotoUrl);
+  }
+
   revalidatePath("/");
   revalidatePath("/tentang");
   revalidatePath("/kontak");
   revalidatePath("/admin/identitas");
 
-  return { ok: true, message: "Identitas, Visi Misi, dan Kontak berhasil disimpan." };
+  return { ok: true, message: "Identitas, Visi Misi, Foto Hero, dan Kontak berhasil disimpan." };
 }

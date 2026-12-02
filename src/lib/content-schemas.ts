@@ -30,6 +30,7 @@ export const siteSettingsSchema = z.object({
   alamat_sekretariat: optionalTrimmedString,
   maps_url: optionalUrlOrPath,
   jam_layanan: optionalTrimmedString,
+  hero_foto_url: optionalUrlOrPath,
   timeline: z.array(timelineItemSchema).default([]),
 });
 

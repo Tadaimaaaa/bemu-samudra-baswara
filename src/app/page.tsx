@@ -21,10 +21,11 @@ export default async function HomePage() {
   ]);
 
   const manifestoText = settingsRes.data?.manifesto ?? DEFAULT_PHILOSOPHY_MANIFESTO;
+  const heroFotoUrl = settingsRes.data?.hero_foto_url ?? null;
 
   return (
     <>
-      <HomeHero />
+      <HomeHero heroFotoUrl={heroFotoUrl} />
       <HomeManifesto manifestoText={manifestoText} />
       <HomeElementsShowcase />
       <HomeProgramsSection programs={programRes.data} />

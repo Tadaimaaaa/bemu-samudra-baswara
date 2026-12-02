@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -7,16 +8,22 @@ import { getMotionTier, hasFinePointer } from "@/lib/motion";
 import { siteConfig } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { Placeholder } from "@/components/ui/Placeholder";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function HomeHero() {
+interface HomeHeroProps {
+  heroFotoUrl?: string | null;
+}
+
+export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
   const waveRef = useRef<SVGSVGElement>(null);
-  const logoWrapRef = useRef<HTMLDivElement>(null);
+  const eyebrowLogoRef = useRef<HTMLDivElement>(null);
+  const photoFrameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const tier = getMotionTier();
@@ -25,7 +32,6 @@ export function HomeHero() {
     const root = heroRef.current;
     let isCancelled = false;
     let starTween: gsap.core.Tween | null = null;
-    let pillarTween: gsap.core.Tween | null = null;
     let observer: IntersectionObserver | null = null;
     let removePointer: (() => void) | null = null;
     let removeVisibility: (() => void) | null = null;
@@ -91,70 +97,51 @@ export function HomeHero() {
             "-=0.55"
           );
 
-        // 2. Animasi berlapis emblem logo dari bawah ke atas (gelombang -> pilar -> cahaya -> lengkungan)
-        if (logoWrapRef.current) {
-          const gelombang = logoWrapRef.current.querySelector('[data-part="gelombang"]');
-          const pilar = logoWrapRef.current.querySelector('[data-part="pilar"]');
-          const cahaya = logoWrapRef.current.querySelector('[data-part="cahaya"]');
-          const lengkungan = logoWrapRef.current.querySelector('[data-part="lengkungan"]');
+        // 2. Animasi bingkai Foto Kepengurusan di sisi kanan
+        if (photoFrameRef.current) {
+          tl.from(
+            photoFrameRef.current,
+            {
+              clipPath: "inset(12% 0% 0% 0%)",
+              y: 24,
+              opacity: 0,
+              duration: 0.95,
+              clearProps: "clipPath,transform,opacity",
+            },
+            0.25
+          );
 
-          if (gelombang && pilar && cahaya && lengkungan) {
-            tl.from(
-              gelombang,
-              { y: 18, opacity: 0, duration: 0.65, clearProps: "transform,opacity" },
-              0.18
-            )
-              .from(
-                pilar,
-                {
-                  scaleY: 0,
-                  transformOrigin: "bottom center",
-                  opacity: 0,
-                  duration: 0.65,
-                  clearProps: "transform,opacity",
-                },
-                0.34
-              )
-              .from(
-                cahaya,
-                {
-                  scale: 0.2,
-                  rotate: -45,
-                  transformOrigin: "center center",
-                  opacity: 0,
-                  duration: 0.6,
-                  ease: "back.out(1.6)",
-                  clearProps: "transform,opacity",
-                },
-                0.52
-              )
-              .from(
-                lengkungan,
-                {
-                  y: -12,
-                  opacity: 0,
-                  duration: 0.65,
-                  clearProps: "transform,opacity",
-                },
-                0.62
-              );
+          gsap.to(photoFrameRef.current, {
+            yPercent: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.7,
+            },
+          });
+        }
 
-            // Kilau pelan pada bintang Cahaya Keemasan
+        // 3. Animasi berlapis logo kabinet di baris atas
+        if (eyebrowLogoRef.current) {
+          const cahaya = eyebrowLogoRef.current.querySelector('[data-part="cahaya"]');
+          if (cahaya) {
             starTween = gsap.to(cahaya, {
-              scale: 1.08,
+              scale: 1.1,
               transformOrigin: "center center",
               duration: 2.2,
               repeat: -1,
               yoyo: true,
               ease: "sine.inOut",
-              delay: 1.3,
+              delay: 1.1,
             });
           }
         }
 
-        // 3. Scroll-driven kinetic split pada kata Samudra & Baswara
+        // 4. Scroll-driven kinetic split pada kata Badan & Mahasiswa
         gsap.to(".hero-scroll-left", {
-          xPercent: -4,
+          xPercent: -3.5,
           ease: "none",
           scrollTrigger: {
             trigger: root,
@@ -165,7 +152,7 @@ export function HomeHero() {
         });
 
         gsap.to(".hero-scroll-right", {
-          xPercent: 4,
+          xPercent: 3.5,
           ease: "none",
           scrollTrigger: {
             trigger: root,
@@ -175,7 +162,7 @@ export function HomeHero() {
           },
         });
 
-        // 4. Parallax scroll & pointer pada busur emas dan kurva ombak latar
+        // 5. Parallax scroll & pointer pada busur emas dan kurva ombak latar
         if (arcRef.current) {
           gsap.to(arcRef.current, {
             yPercent: 18,
@@ -218,26 +205,11 @@ export function HomeHero() {
           removePointer = () => window.removeEventListener("mousemove", onMove);
         }
 
-        // 5. Indikator scroll dua garis pilar
-        pillarTween = gsap.to(".hero-scroll-pillar", {
-          scaleY: 0.45,
-          transformOrigin: "top center",
-          duration: 1.3,
-          repeat: -1,
-          yoyo: true,
-          stagger: 0.16,
-          ease: "sine.inOut",
-        });
-
         const syncPlayback = (inView: boolean) => {
           const shouldPlay = inView && !document.hidden;
           if (starTween) {
             if (shouldPlay) starTween.play();
             else starTween.pause();
-          }
-          if (pillarTween) {
-            if (shouldPlay) pillarTween.play();
-            else pillarTween.pause();
           }
         };
 
@@ -280,7 +252,7 @@ export function HomeHero() {
     <section
       ref={heroRef}
       data-surface="light"
-      className="bg-paper text-ink border-line relative flex min-h-[84svh] flex-col justify-between overflow-hidden border-b pt-20 pb-8 md:pt-24 md:pb-12"
+      className="bg-paper text-ink border-line relative flex min-h-[82svh] flex-col justify-center overflow-hidden border-b pt-20 pb-12 md:pt-24 md:pb-16"
     >
       {/* Lapisan grafis latar lembut di atas putih bersih (2 motif: busur + ombak tipis) */}
       <svg
@@ -303,7 +275,7 @@ export function HomeHero() {
         aria-hidden="true"
         viewBox="0 0 1440 160"
         preserveAspectRatio="none"
-        className="text-navy-100/75 pointer-events-none absolute right-0 bottom-12 left-0 h-28 w-[112%] -ml-[6%] md:h-40"
+        className="text-navy-100/75 pointer-events-none absolute right-0 bottom-6 left-0 -ml-[6%] h-24 w-[112%] md:h-36"
         fill="none"
       >
         <path
@@ -318,18 +290,18 @@ export function HomeHero() {
         />
       </svg>
 
-      <Container className="relative flex flex-1 flex-col justify-center py-4 md:py-8">
-        {/* Blok utama atas: logo + Kabinet Samudra Baswara langsung diikuti judul Badan Eksekutif Mahasiswa */}
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <div className="hero-eyebrow hero-fade flex items-center gap-3">
+      <Container className="relative py-4 md:py-6">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Kolom kiri: Logo + Kabinet Samudra Baswara + Badan Eksekutif Mahasiswa + Tagline & CTA */}
+          <div className="lg:col-span-7">
+            <div ref={eyebrowLogoRef} className="hero-eyebrow hero-fade flex items-center gap-3">
               <CabinetLogoSlot variant="full-color" className="h-9 w-9 shrink-0" />
               <p className="text-navy-950 font-sans text-sm font-semibold tracking-tight sm:text-base">
                 {siteConfig.cabinetName}
               </p>
             </div>
 
-            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
+            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.75rem,6.5vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.025em]">
               <span className="hero-scroll-left block overflow-hidden pb-1">
                 <span className="hero-word-line hero-fade block">Badan</span>
               </span>
@@ -346,39 +318,53 @@ export function HomeHero() {
                 </span>
               </span>
             </h1>
-          </div>
 
-          <div ref={logoWrapRef} className="hero-fade hidden lg:col-span-4 lg:flex lg:justify-end">
-            <CabinetLogoSlot variant="full-color" className="h-44 w-44 xl:h-52 xl:w-52" />
-          </div>
-        </div>
-
-        {/* Baris bawah: tagline + CTA + indikator gulir */}
-        <div className="mt-10 grid grid-cols-1 items-end gap-8 md:mt-12 md:grid-cols-12">
-          <div className="hero-bottom hero-fade md:col-span-7">
-            <p className="text-body measure text-ink text-lg font-medium sm:text-xl">
-              &ldquo;{siteConfig.tagline}&rdquo;
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3.5">
-              <MagneticButton>
-                <Button href="/program" variant="primary">
-                  Lihat Program Kerja
+            <div className="hero-bottom hero-fade mt-7">
+              <p className="text-body measure text-ink text-lg font-medium sm:text-xl">
+                &ldquo;{siteConfig.tagline}&rdquo;
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                <MagneticButton>
+                  <Button href="/program" variant="primary">
+                    Lihat Program Kerja
+                  </Button>
+                </MagneticButton>
+                <Button href="/aspirasi" variant="secondary">
+                  Sampaikan Aspirasi
                 </Button>
-              </MagneticButton>
-              <Button href="/aspirasi" variant="secondary">
-                Sampaikan Aspirasi
-              </Button>
+              </div>
             </div>
           </div>
 
-          <div className="hero-bottom hero-fade flex items-center gap-3 md:col-span-5 md:justify-end">
-            <span aria-hidden="true" className="flex items-start gap-1.5">
-              <span className="hero-scroll-pillar bg-navy-950 block h-7 w-[2px]" />
-              <span className="hero-scroll-pillar bg-gold-600 block h-7 w-[2px]" />
-            </span>
-            <span className="text-ink-muted font-mono text-[11px] tracking-[0.14em] uppercase">
-              Gulir ke bawah
-            </span>
+          {/* Kolom kanan: Foto Kepengurusan */}
+          <div ref={photoFrameRef} className="hero-fade lg:col-span-5">
+            <figure className="space-y-3">
+              {heroFotoUrl ? (
+                <div className="border-line bg-navy-100 relative aspect-[4/3] w-full overflow-hidden border">
+                  <Image
+                    src={heroFotoUrl}
+                    alt={`Foto bersama kepengurusan ${siteConfig.cabinetName}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <Placeholder
+                  text="FOTO: Foto bersama kepengurusan Kabinet Samudra Baswara 2026/2027 (rasio 4:3, unggah via /admin/identitas)"
+                  variant="photo"
+                  surface="light"
+                  aspectClass="aspect-[4/3]"
+                />
+              )}
+              <figcaption className="text-ink-muted flex items-center justify-between gap-2 text-xs">
+                <span>
+                  Kepengurusan {siteConfig.cabinetName} · {siteConfig.period}
+                </span>
+                <span className="font-mono">{siteConfig.campus}</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </Container>

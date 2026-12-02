@@ -21,6 +21,7 @@ const ADMIN_NAV = [
   { label: "Kabar & Berita", href: "/admin/kabar" },
   { label: "Galeri Kegiatan", href: "/admin/galeri" },
   { label: "Dokumen Publik", href: "/admin/dokumen" },
+  { label: "Aspirasi Masuk", href: "/admin/aspirasi" },
 ] as const;
 
 export function AdminShell({ admin, logoutAction, children }: AdminShellProps) {

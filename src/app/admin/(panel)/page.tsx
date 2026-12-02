@@ -6,15 +6,22 @@ import {
   getPengurusList,
   getProgramList,
 } from "@/lib/content";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export default async function AdminHomePage() {
-  const [pengurusRes, programRes, kabarRes, galeriRes, dokumenRes] = await Promise.all([
-    getPengurusList(),
-    getProgramList(),
-    getKabarList(true),
-    getGaleriAlbums(),
-    getDokumenList(),
-  ]);
+  const supabase = await createSupabaseServerClient();
+
+  const [pengurusRes, programRes, kabarRes, galeriRes, dokumenRes, aspirasiCountRes] =
+    await Promise.all([
+      getPengurusList(),
+      getProgramList(),
+      getKabarList(true),
+      getGaleriAlbums(),
+      getDokumenList(),
+      supabase
+        ? supabase.from("aspirasi").select("id", { count: "exact", head: true })
+        : Promise.resolve({ count: 0 }),
+    ]);
 
   const cards = [
     {
@@ -46,6 +53,12 @@ export default async function AdminHomePage() {
       count: dokumenRes.data.length,
       href: "/admin/dokumen",
       desc: "Berkas PDF AD/ART, SK, & laporan",
+    },
+    {
+      label: "Aspirasi Masuk",
+      count: aspirasiCountRes.count ?? 0,
+      href: "/admin/aspirasi",
+      desc: "Laporan mahasiswa untuk Kemendagri",
     },
   ] as const;
 

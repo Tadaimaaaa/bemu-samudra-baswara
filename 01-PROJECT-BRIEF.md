@@ -111,7 +111,7 @@ Kalau aset belum ada, AI memakai placeholder yang **jelas terlihat sebagai place
 
 | Topik | Usulan awal | Keputusan |
 |---|---|---|
-| Pasangan font | Bricolage Grotesque + Plus Jakarta Sans | Disetujui (Bricolage Grotesque + Plus Jakarta Sans, ditambah JetBrains Mono untuk label/angka) |
+| Pasangan font | Bricolage Grotesque + Plus Jakarta Sans | Disetujui (v0.4: Newsreader [normal & italic] + Plus Jakarta Sans, tanpa monospace kode) |
 | Pengelola konten | File MDX/JSON di repo, CMS ditentukan di Fase 5 | Disetujui (v0.3): Supabase (PostgreSQL + Auth + Storage) + Dashboard Admin `/admin` |
 | Hosting | Vercel atau Cloudflare Pages (gratis) | Vercel (tier gratis) |
 | Splash: tema gelap (navy) atau terang | Gelap, supaya mulus ke hero | Disetujui: Gelap (navy), ditunda ke Fase 9 |

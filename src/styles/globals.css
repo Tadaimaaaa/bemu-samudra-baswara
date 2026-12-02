@@ -64,10 +64,10 @@
   --color-line: var(--line);
   --color-line-dark: var(--line-dark);
 
-  /* Tipografi */
-  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
+  /* Tipografi (Newsreader editorial + Plus Jakarta Sans tanpa monospace kode) */
+  --font-display: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-mono: var(--font-jakarta), ui-sans-serif, sans-serif;
 
   /* Breakpoint */
   --breakpoint-xs: 22.5rem;
@@ -114,33 +114,37 @@
   }
 }
 
-/* Skala tipografi (02-DESIGN-SYSTEM.md) */
+/* Skala tipografi (02-DESIGN-SYSTEM.md v0.4) */
 .text-display-xl {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 7.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-size: clamp(3.25rem, 8.5vw, 7.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
 }
 
 .text-display-l {
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 5vw, 4.5rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
 }
 
 .text-h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.85rem, 3.3vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
 }
 
 .text-h3 {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
   line-height: 1.25;
   letter-spacing: -0.01em;
+  font-optical-sizing: auto;
 }
 
 .text-body {
@@ -151,11 +155,16 @@
 }
 
 .text-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 .measure {

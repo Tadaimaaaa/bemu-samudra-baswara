@@ -58,13 +58,12 @@ Nilai brand diambil langsung dari logo: navy `#13355A`, emas `#FFCC00`.
 
 ## 3. Tipografi
 
-Draft pasangan (dikunci setelah diskusi, lalu tidak diganti lagi):
+Pasangan editorial v0.4 (tanpa font monospace kode di UI agar jauh dari kesan template generik):
 
-- **Display:** Bricolage Grotesque (variable) — karakter kuat, tidak generik.
-- **Body:** Plus Jakarta Sans — nyaman dibaca, mendukung konteks Indonesia.
-- **Label/angka:** JetBrains Mono — untuk nomor urut, tanggal, status, tag.
+- **Display:** Newsreader (variable, normal & italic) — serif editorial berwibawa dengan optical sizing.
+- **Body & Label:** Plus Jakarta Sans (variable, angka tabular untuk tanggal/nomor urut) — bersih, nyaman dibaca, mendukung konteks Indonesia.
 
-Self-host lewat `next/font`, subset Latin, `font-display: swap`. Maksimal 3 family, maksimal 4 weight total.
+Self-host lewat `next/font`, subset Latin, `font-display: swap`. Maksimal 2 family variable font.
 
 | Token | Ukuran (fluid) | Line-height | Tracking |
 |---|---|---|---|

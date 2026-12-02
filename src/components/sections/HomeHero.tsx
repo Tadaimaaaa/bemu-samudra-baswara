@@ -358,12 +358,12 @@ export function HomeHero() {
           <p className="hero-eyebrow hero-fade text-ink-muted font-mono text-xs tracking-[0.16em] uppercase">
             Kabinet
           </p>
-          <h1 className="text-display-xl text-navy-950 mt-2 font-bold">
+          <h1 className="text-display-xl text-navy-950 mt-2 font-medium">
             <span className="hero-scroll-left block overflow-hidden pb-1">
               <span className="hero-word-1 hero-fade block">Samudra</span>
             </span>
             <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[9%]">
-              <span className="hero-word-2 hero-fade relative inline-block px-1">
+              <span className="hero-word-2 hero-fade relative inline-block px-1.5 italic font-normal">
                 <span
                   aria-hidden="true"
                   className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"

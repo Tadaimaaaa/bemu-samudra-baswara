@@ -71,7 +71,7 @@ export function HomeManifesto({ manifestoText }: HomeManifestoProps) {
           </div>
 
           <div className="lg:col-span-9">
-            <p className="font-display text-navy-950 text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.16] font-bold tracking-[-0.025em]">
+            <p className="font-display text-navy-950 text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.18] font-medium tracking-[-0.02em]">
               {words.map((word, idx) => (
                 <span key={`${word}-${idx}`} className="manifesto-word inline-block">
                   {word}

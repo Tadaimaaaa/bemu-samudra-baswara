@@ -13,6 +13,7 @@ next-env.d.ts
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # OS / Editor
 .DS_Store

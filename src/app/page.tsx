@@ -22,7 +22,6 @@ export default async function HomePage() {
   ]);
 
   const manifestoText = settingsRes.data?.manifesto ?? DEFAULT_PHILOSOPHY_MANIFESTO;
-  const heroFotoUrl = settingsRes.data?.hero_foto_url ?? null;
   const presmaPengurus = pengurusRes.data.find(
     (p) =>
       p.jabatan.toLowerCase().includes("presiden mahasiswa") &&
@@ -34,7 +33,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HomeHero heroFotoUrl={heroFotoUrl} />
+      <HomeHero />
       <HomeSambutanSection nama={presmaNama} fotoUrl={presmaFotoUrl} sambutan={presmaSambutan} />
       <HomeManifesto manifestoText={manifestoText} />
       <HomeElementsShowcase />

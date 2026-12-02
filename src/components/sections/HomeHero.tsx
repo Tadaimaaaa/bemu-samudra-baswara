@@ -1,26 +1,22 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getMotionTier, hasFinePointer } from "@/lib/motion";
 import { siteConfig } from "@/lib/site";
 import { Button } from "@/components/ui/Button";
-import { Placeholder } from "@/components/ui/Placeholder";
 import { MagneticButton } from "@/components/motion/MagneticButton";
+import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface HomeHeroProps {
-  heroFotoUrl?: string | null;
-}
-
-export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
+export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
   const waveRef = useRef<SVGSVGElement>(null);
-  const photoFrameRef = useRef<HTMLDivElement>(null);
+  const logoStageRef = useRef<HTMLDivElement>(null);
+  const logoFloatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const tier = getMotionTier();
@@ -28,7 +24,10 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
 
     const root = heroRef.current;
     let isCancelled = false;
+    const ambientTweens: gsap.core.Tween[] = [];
+    let observer: IntersectionObserver | null = null;
     let removePointer: (() => void) | null = null;
+    let removeVisibility: (() => void) | null = null;
 
     const ctx = gsap.context(() => {}, root);
 
@@ -91,21 +90,130 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
             "-=0.55"
           );
 
-        // 2. Animasi bingkai Foto Kepengurusan di sisi kanan
-        if (photoFrameRef.current) {
-          tl.from(
-            photoFrameRef.current,
-            {
-              clipPath: "inset(12% 0% 0% 0%)",
-              y: 24,
-              opacity: 0,
-              duration: 0.95,
-              clearProps: "clipPath,transform,opacity",
-            },
-            0.25
+        // 2. Animasi masuk berlapis + gerak hidup logo kabinet di sisi kanan
+        const logoStage = logoStageRef.current;
+        const logoFloat = logoFloatRef.current;
+        if (logoStage && logoFloat) {
+          const halo = logoStage.querySelector<HTMLElement>(".hero-logo-halo");
+          const gelombang = logoFloat.querySelector<SVGElement>('[data-part="gelombang"]');
+          const pilar = logoFloat.querySelector<SVGElement>('[data-part="pilar"]');
+          const cahaya = logoFloat.querySelector<SVGElement>('[data-part="cahaya"]');
+          const lengkungan = logoFloat.querySelector<SVGElement>('[data-part="lengkungan"]');
+
+          if (halo) {
+            tl.from(halo, { opacity: 0, scale: 0.84, duration: 0.9, ease: "expo.out" }, 0.25);
+            ambientTweens.push(
+              gsap.to(halo, {
+                scale: 1.045,
+                opacity: 0.45,
+                duration: 3.8,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut",
+                delay: 1.3,
+              })
+            );
+          }
+
+          if (gelombang) {
+            tl.fromTo(
+              gelombang,
+              { clipPath: "inset(0 100% 0 0)" },
+              {
+                clipPath: "inset(0 0% 0 0)",
+                duration: 0.75,
+                clearProps: "clipPath",
+              },
+              0.2
+            );
+            ambientTweens.push(
+              gsap.to(gelombang, {
+                x: 4,
+                duration: 4.0,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut",
+                delay: 1.6,
+              })
+            );
+          }
+
+          if (pilar) {
+            tl.fromTo(
+              pilar,
+              { scaleY: 0, opacity: 0, transformOrigin: "bottom center" },
+              {
+                scaleY: 1,
+                opacity: 1,
+                duration: 0.65,
+                clearProps: "transform,opacity",
+              },
+              0.38
+            );
+          }
+
+          if (cahaya) {
+            tl.fromTo(
+              cahaya,
+              { scale: 0.35, rotation: -20, opacity: 0, transformOrigin: "center center" },
+              {
+                scale: 1,
+                rotation: 0,
+                opacity: 1,
+                duration: 0.65,
+                ease: "back.out(1.5)",
+                clearProps: "transform,opacity",
+              },
+              0.65
+            );
+            ambientTweens.push(
+              gsap.to(cahaya, {
+                scale: 1.075,
+                transformOrigin: "center center",
+                duration: 2.4,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut",
+                delay: 1.4,
+              })
+            );
+          }
+
+          if (lengkungan) {
+            tl.fromTo(
+              lengkungan,
+              { clipPath: "inset(0 100% 0 0)" },
+              {
+                clipPath: "inset(0 0% 0 0)",
+                duration: 0.7,
+                clearProps: "clipPath",
+              },
+              0.95
+            );
+            ambientTweens.push(
+              gsap.to(lengkungan, {
+                y: -4,
+                duration: 3.2,
+                yoyo: true,
+                repeat: -1,
+                ease: "sine.inOut",
+                delay: 1.6,
+              })
+            );
+          }
+
+          ambientTweens.push(
+            gsap.to(logoFloat, {
+              y: -8,
+              duration: 3.6,
+              yoyo: true,
+              repeat: -1,
+              ease: "sine.inOut",
+              delay: 1.3,
+            })
           );
 
-          gsap.to(photoFrameRef.current, {
+          gsap.to(logoStage, {
             yPercent: 6,
             ease: "none",
             scrollTrigger: {
@@ -140,7 +248,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
           },
         });
 
-        // 5. Parallax scroll & pointer pada busur emas dan kurva ombak latar
+        // 4. Parallax scroll & pointer pada busur emas, kurva ombak, dan panggung logo
         if (arcRef.current) {
           gsap.to(arcRef.current, {
             yPercent: 18,
@@ -168,20 +276,54 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
           });
         }
 
-        if (hasFinePointer() && arcRef.current) {
-          const arcX = gsap.quickTo(arcRef.current, "x", { duration: 0.6, ease: "power2.out" });
-          const arcY = gsap.quickTo(arcRef.current, "y", { duration: 0.6, ease: "power2.out" });
+        if (hasFinePointer()) {
+          const arcX = arcRef.current
+            ? gsap.quickTo(arcRef.current, "x", { duration: 0.6, ease: "power2.out" })
+            : null;
+          const arcY = arcRef.current
+            ? gsap.quickTo(arcRef.current, "y", { duration: 0.6, ease: "power2.out" })
+            : null;
+          const stageX = logoStageRef.current
+            ? gsap.quickTo(logoStageRef.current, "x", { duration: 0.7, ease: "power2.out" })
+            : null;
+          const stageY = logoStageRef.current
+            ? gsap.quickTo(logoStageRef.current, "y", { duration: 0.7, ease: "power2.out" })
+            : null;
 
           const onMove = (e: MouseEvent) => {
             const nx = e.clientX / window.innerWidth - 0.5;
             const ny = e.clientY / window.innerHeight - 0.5;
-            arcX(nx * 28);
-            arcY(ny * 22);
+            arcX?.(nx * 28);
+            arcY?.(ny * 22);
+            stageX?.(nx * 16);
+            stageY?.(ny * 12);
           };
 
           window.addEventListener("mousemove", onMove, { passive: true });
           removePointer = () => window.removeEventListener("mousemove", onMove);
         }
+
+        const syncPlayback = (inView: boolean) => {
+          const shouldPlay = inView && !document.hidden;
+          for (const tween of ambientTweens) {
+            if (shouldPlay) tween.play();
+            else tween.pause();
+          }
+        };
+
+        let isInView = true;
+        observer = new IntersectionObserver(
+          (entries) => {
+            isInView = entries[0]?.isIntersecting ?? true;
+            syncPlayback(isInView);
+          },
+          { threshold: 0.05 }
+        );
+        observer.observe(root);
+
+        const onVisibility = () => syncPlayback(isInView);
+        document.addEventListener("visibilitychange", onVisibility);
+        removeVisibility = () => document.removeEventListener("visibilitychange", onVisibility);
       });
     };
 
@@ -198,6 +340,8 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
     return () => {
       isCancelled = true;
       removePointer?.();
+      removeVisibility?.();
+      observer?.disconnect();
       ctx.revert();
     };
   }, []);
@@ -290,36 +434,21 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
             </div>
           </div>
 
-          {/* Kolom kanan: Foto Kepengurusan */}
-          <div ref={photoFrameRef} className="hero-fade lg:col-span-6">
-            <figure className="space-y-3">
-              <div className="border-line bg-navy-900 relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border lg:min-h-[460px]">
-                {heroFotoUrl ? (
-                  <Image
-                    src={heroFotoUrl}
-                    alt={`Foto bersama kepengurusan ${siteConfig.cabinetName}`}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 48vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <Placeholder
-                    text="FOTO: Foto bersama kepengurusan Kabinet Samudra Baswara 2026/2027 (rasio 4:3, unggah via /admin/identitas)"
-                    variant="photo"
-                    surface="light"
-                    aspectClass="h-full min-h-[280px] lg:min-h-[460px]"
-                    className="border-0"
-                  />
-                )}
-              </div>
-              <figcaption className="text-ink-muted flex items-center justify-between gap-2 px-1 text-xs">
-                <span>
-                  Kepengurusan {siteConfig.cabinetName} · {siteConfig.period}
-                </span>
-                <span className="font-mono">{siteConfig.campus}</span>
-              </figcaption>
-            </figure>
+          {/* Kolom kanan: Animasi Logo Kabinet tanpa teks */}
+          <div
+            ref={logoStageRef}
+            className="hero-fade relative flex items-center justify-center py-6 lg:col-span-6 lg:py-0"
+          >
+            <div ref={logoFloatRef} className="relative flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="hero-logo-halo border-gold-500/25 pointer-events-none absolute -inset-6 rounded-full border sm:-inset-8"
+              />
+              <CabinetLogoSlot
+                variant="full-color"
+                className="relative h-72 w-72 sm:h-96 sm:w-96 lg:h-[440px] lg:w-[440px] xl:h-[480px] xl:w-[480px]"
+              />
+            </div>
           </div>
         </div>
       </div>

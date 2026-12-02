@@ -10,6 +10,23 @@ export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image
 
 export const PDF_MIME_TYPES = ["application/pdf"] as const;
 
+export const DOKUMEN_MIME_TYPES = [
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+] as const;
+
+const DOKUMEN_EXT_MIME: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+
 export async function uploadStorageFile(
   supabase: SupabaseClient,
   options: {
@@ -32,10 +49,11 @@ export async function uploadStorageFile(
     throw new Error(`${label}: ukuran berkas melebihi batas ${maxMB} MB.`);
   }
 
-  const isPdfFallback =
-    bucket === "dokumen" && file.name.toLowerCase().endsWith(".pdf") && file.type === "";
+  const lowerName = file.name.toLowerCase();
+  const matchedExt = Object.keys(DOKUMEN_EXT_MIME).find((ext) => lowerName.endsWith(ext));
+  const isDokumenExtFallback = bucket === "dokumen" && file.type === "" && Boolean(matchedExt);
 
-  if (!allowedTypes.includes(file.type) && !isPdfFallback) {
+  if (!allowedTypes.includes(file.type) && !isDokumenExtFallback) {
     throw new Error(`${label}: format berkas (${file.type || "tidak dikenal"}) tidak didukung.`);
   }
 
@@ -45,9 +63,11 @@ export async function uploadStorageFile(
   const objectPath = `${folder}/${Date.now()}-${baseName}.${safeExt}`;
 
   const buffer = await file.arrayBuffer();
+  const fallbackContentType =
+    (matchedExt ? DOKUMEN_EXT_MIME[matchedExt] : undefined) ?? "application/pdf";
   const { error: uploadError } = await supabase.storage.from(bucket).upload(objectPath, buffer, {
     contentType:
-      file.type || (bucket === "dokumen" ? "application/pdf" : "application/octet-stream"),
+      file.type || (bucket === "dokumen" ? fallbackContentType : "application/octet-stream"),
     upsert: false,
   });
 

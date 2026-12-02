@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAdminUser } from "@/lib/admin-auth";
 import {
+  DOKUMEN_MIME_TYPES,
   getOptionalFile,
-  PDF_MIME_TYPES,
   removeStorageFileIfOwned,
   uploadStorageFile,
   type ActionState,
@@ -46,8 +46,8 @@ export async function createDokumenAction(
       folder: "publik",
       file: pdfFile,
       maxBytes: 15 * 1024 * 1024,
-      allowedTypes: PDF_MIME_TYPES,
-      label: "Dokumen PDF",
+      allowedTypes: DOKUMEN_MIME_TYPES,
+      label: "Berkas publik",
     });
     berkasUrl = uploaded.url;
     ukuranKB = uploaded.sizeKB;
@@ -113,8 +113,8 @@ export async function updateDokumenAction(
         folder: "publik",
         file: newPdfFile,
         maxBytes: 15 * 1024 * 1024,
-        allowedTypes: PDF_MIME_TYPES,
-        label: "Dokumen PDF",
+        allowedTypes: DOKUMEN_MIME_TYPES,
+        label: "Berkas publik",
       });
       berkasUrl = uploaded.url;
       ukuranKB = uploaded.sizeKB;

@@ -5,25 +5,14 @@ import { siteConfig } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Placeholder } from "@/components/ui/Placeholder";
+import { FooterTopWave } from "@/components/layout/FooterTopWave";
 
 export function SiteFooter() {
   const instagram = siteConfig.socials[0];
 
   return (
     <footer className="bg-navy-950 text-paper relative">
-      {/* Pembatas ombak sederhana dari paper ke navy-950 */}
-      <div aria-hidden="true" className="bg-paper w-full overflow-hidden leading-none">
-        <svg
-          viewBox="0 0 1440 48"
-          preserveAspectRatio="none"
-          className="text-navy-950 block h-8 w-full md:h-12"
-        >
-          <path
-            fill="currentColor"
-            d="M0,26 C260,54 520,2 780,22 C1040,42 1260,8 1440,20 L1440,48 L0,48 Z"
-          />
-        </svg>
-      </div>
+      <FooterTopWave />
 
       <Container className="pt-12 pb-10 md:pt-16 md:pb-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">

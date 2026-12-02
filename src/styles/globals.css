@@ -166,6 +166,29 @@
   padding-block: var(--section-space);
 }
 
+/* Micro-interaction tautan: garis bawah menggambar dari kiri (03-MOTION-SPEC.md) */
+.link-draw {
+  position: relative;
+}
+
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 1.5px;
+  background-color: var(--gold-500);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-micro) var(--ease-out-expo);
+}
+
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+}
+
 /* Menghormati prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {

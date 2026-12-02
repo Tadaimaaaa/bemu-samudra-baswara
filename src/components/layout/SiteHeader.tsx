@@ -9,6 +9,7 @@ import { siteConfig } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 function NavStar() {
   return (
@@ -55,13 +56,10 @@ export function SiteHeader() {
             href="/"
             className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 py-1"
           >
-            {/* Slot simbol sementara sampai Fase 2 (Logo SVG berlapis) */}
-            <span
-              aria-hidden="true"
-              className="border-gold-500/70 bg-navy-900/70 text-gold-400 flex h-9 w-9 shrink-0 items-center justify-center rounded-xs border font-mono text-[9px] font-bold tracking-wider uppercase"
-            >
-              LOGO
-            </span>
+            <CabinetLogoSlot
+              variant="reversed"
+              className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-[1.04]"
+            />
             <span className="flex flex-col leading-none">
               <span className="font-display text-paper group-hover:text-gold-400 text-base font-bold tracking-tight transition-colors">
                 {siteConfig.shortName}
@@ -82,7 +80,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative inline-flex min-h-[44px] items-center gap-1.5 px-2.5 text-sm whitespace-nowrap transition-colors xl:px-3 ${
+                  className={`link-draw relative inline-flex min-h-[44px] items-center gap-1.5 px-2.5 text-sm whitespace-nowrap transition-colors xl:px-3 ${
                     isActive ? "text-gold-400 font-semibold" : "text-paper/85 hover:text-paper"
                   }`}
                 >
@@ -91,7 +89,7 @@ export function SiteHeader() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="bg-gold-500 absolute right-2.5 bottom-1.5 left-2.5 h-0.5 xl:right-3 xl:left-3"
+                      className="bg-gold-500 absolute right-2.5 bottom-1 left-2.5 h-0.5 xl:right-3 xl:left-3"
                     />
                   )}
                 </Link>

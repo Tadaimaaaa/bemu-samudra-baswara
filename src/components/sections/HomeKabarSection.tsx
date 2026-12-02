@@ -25,9 +25,9 @@ export function HomeKabarSection({ articles }: HomeKabarSectionProps) {
         <ScrollReveal variant="up">
           <div className="border-line flex flex-col gap-4 border-b pb-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-label text-ink-muted">04 / Publikasi</p>
+              <p className="text-label text-navy-800 font-semibold">Publikasi</p>
               <h2 id="judul-kabar-beranda" className="text-h2 text-navy-950 mt-2 font-bold">
-                Kabar Terbaru
+                Kabar &amp; Kegiatan
               </h2>
             </div>
 
@@ -39,26 +39,20 @@ export function HomeKabarSection({ articles }: HomeKabarSectionProps) {
 
         {!lead ? (
           <ScrollReveal variant="up" delay={0.08}>
-            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <p className="text-h3 text-navy-950 font-bold">
-                  Catatan kegiatan dan pernyataan sikap kabinet akan diterbitkan di sini.
-                </p>
-                <p className="text-body measure text-ink-muted mt-3">
-                  Pengurus dapat menulis berita langsung dari Dashboard Admin untuk langsung tampil
-                  dengan tata letak editorial.
-                </p>
-              </div>
-              <div className="border-line bg-paper-2 border p-6 lg:col-span-5">
-                <p className="text-label text-navy-800">Arsip Publikasi</p>
-                <p className="mt-2 text-sm text-ink-muted">
-                  Belum ada berita yang diterbitkan saat ini.
-                </p>
+            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-baseline">
+              <p className="text-h3 text-navy-950 font-bold lg:col-span-6">
+                Catatan kegiatan dan pernyataan resmi akan terbit di ruang publikasi ini.
+              </p>
+              <p className="text-body measure text-ink-muted lg:col-span-4">
+                Setiap berita yang ditulis pengurus di Dashboard Admin langsung muncul di sini dalam
+                tata letak editorial.
+              </p>
+              <div className="lg:col-span-2 lg:text-right">
                 <Link
                   href="/kabar"
-                  className="text-navy-800 hover:text-navy-950 mt-4 inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold uppercase underline underline-offset-4"
+                  className="text-navy-800 hover:text-navy-950 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold uppercase underline underline-offset-4"
                 >
-                  <span>Buka halaman Kabar</span>
+                  <span>Arsip Kabar</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </Link>
               </div>
@@ -66,11 +60,10 @@ export function HomeKabarSection({ articles }: HomeKabarSectionProps) {
           </ScrollReveal>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
-            {/* 1 sorotan besar */}
             <article className="space-y-4 lg:col-span-7">
               {lead.gambar_url && (
                 <ScrollReveal variant="clip">
-                  <div className="border-line bg-navy-900 relative aspect-[16/10] w-full overflow-hidden border">
+                  <div className="border-line bg-navy-100 relative aspect-[16/10] w-full overflow-hidden border">
                     <Image
                       src={lead.gambar_url}
                       alt={lead.judul}
@@ -105,7 +98,6 @@ export function HomeKabarSection({ articles }: HomeKabarSectionProps) {
               <p className="text-body measure text-ink-muted">{lead.ringkasan}</p>
             </article>
 
-            {/* 2 kabar pendukung */}
             <div className="divide-line border-line divide-y border-y lg:col-span-5">
               {secondary.length === 0 ? (
                 <div className="py-6">

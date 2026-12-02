@@ -18,45 +18,53 @@ export function HomeStrukturSection({ pengurus }: HomeStrukturSectionProps) {
 
   return (
     <section
-      className="bg-navy-950 text-paper section-space"
+      data-surface="light"
+      className="bg-paper-2 text-ink section-space"
       aria-labelledby="judul-struktur-beranda"
     >
       <Container>
         <ScrollReveal variant="up">
-          <div className="border-line-dark flex flex-col gap-4 border-b pb-6 md:flex-row md:items-end md:justify-between">
+          <div className="border-line flex flex-col gap-4 border-b pb-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-gold-400 font-mono text-xs tracking-[0.12em] uppercase">
-                03 / Kepengurusan
-              </p>
-              <h2 id="judul-struktur-beranda" className="text-h2 text-paper mt-2 font-bold">
+              <p className="text-label text-navy-800 font-semibold">Kepengurusan</p>
+              <h2 id="judul-struktur-beranda" className="text-h2 text-navy-950 mt-2 font-bold">
                 Pimpinan &amp; Jajaran {siteConfig.structureTerm}
               </h2>
             </div>
 
-            <Button href="/struktur" variant="secondary-dark">
+            <Button href="/struktur" variant="secondary">
               Lihat struktur lengkap
             </Button>
           </div>
         </ScrollReveal>
 
         {featured.length === 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          /* Daftar editorial terbuka bergaya credit-list (tanpa 4 kotak seragam) */
+          <ol className="divide-line border-line mt-4 divide-y border-b">
             {siteConfig.leadership.map((role, idx) => (
-              <ScrollReveal key={role} variant="up" delay={idx * 0.06}>
-                <TiltCard className="border-line-dark bg-navy-900/65 flex h-full flex-col justify-between border p-6">
-                  <div>
-                    <span className="text-gold-400 font-mono text-xs font-bold">
-                      {String(idx + 1).padStart(2, "0")}
+              <li key={role}>
+                <ScrollReveal variant="up" delay={idx * 0.05}>
+                  <Link
+                    href="/struktur"
+                    className="group flex min-h-[76px] items-center justify-between gap-4 py-5 transition-transform duration-300 ease-[var(--ease-out-expo)] hover:translate-x-2"
+                  >
+                    <div className="flex items-baseline gap-5">
+                      <span className="text-navy-700 font-mono text-xs font-bold">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <h3 className="font-display text-navy-950 text-xl font-bold sm:text-3xl">
+                        {role}
+                      </h3>
+                    </div>
+                    <span className="text-ink-muted group-hover:text-navy-950 inline-flex items-center gap-2 font-mono text-xs uppercase transition-colors">
+                      <span className="hidden sm:inline">{siteConfig.cabinetName}</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <h3 className="text-h3 text-paper mt-3 font-bold">{role}</h3>
-                  </div>
-                  <p className="text-navy-300 border-line-dark mt-6 border-t pt-3 font-mono text-[11px] uppercase">
-                    {siteConfig.cabinetName}
-                  </p>
-                </TiltCard>
-              </ScrollReveal>
+                  </Link>
+                </ScrollReveal>
+              </li>
             ))}
-          </div>
+          </ol>
         ) : (
           <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible lg:grid-cols-4">
             {featured.map((person, idx) => (
@@ -66,9 +74,9 @@ export function HomeStrukturSection({ pengurus }: HomeStrukturSectionProps) {
                 delay={idx * 0.06}
                 className="w-[74vw] max-w-[270px] shrink-0 snap-start md:w-auto md:max-w-none"
               >
-                <TiltCard className="border-line-dark bg-navy-900 flex h-full flex-col border">
+                <TiltCard className="border-line bg-paper flex h-full flex-col border">
                   {person.foto_url ? (
-                    <div className="bg-navy-800 relative aspect-[4/5] w-full overflow-hidden">
+                    <div className="bg-navy-100 relative aspect-[4/5] w-full overflow-hidden">
                       <Image
                         src={person.foto_url}
                         alt={`${person.nama} — ${person.jabatan}`}
@@ -79,17 +87,17 @@ export function HomeStrukturSection({ pengurus }: HomeStrukturSectionProps) {
                       />
                     </div>
                   ) : (
-                    <div className="bg-navy-900 border-line-dark flex aspect-[4/5] items-end border-b p-4">
-                      <span className="text-navy-300 font-mono text-[11px] uppercase">
+                    <div className="bg-paper-2 border-line flex aspect-[4/5] items-end border-b p-4">
+                      <span className="text-ink-muted font-mono text-[11px] uppercase">
                         Foto menyusul
                       </span>
                     </div>
                   )}
                   <div className="p-4">
-                    <p className="text-gold-400 font-mono text-[11px] tracking-widest uppercase">
+                    <p className="text-navy-700 font-mono text-[11px] tracking-widest uppercase">
                       {person.jabatan}
                     </p>
-                    <h3 className="font-display text-paper mt-1 text-lg font-bold">
+                    <h3 className="font-display text-navy-950 mt-1 text-lg font-bold">
                       {person.nama}
                     </h3>
                   </div>
@@ -98,16 +106,6 @@ export function HomeStrukturSection({ pengurus }: HomeStrukturSectionProps) {
             ))}
           </div>
         )}
-
-        <div className="mt-8 md:hidden">
-          <Link
-            href="/struktur"
-            className="text-gold-400 inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase underline underline-offset-4"
-          >
-            <span>Seluruh jajaran Kementerian</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-          </Link>
-        </div>
       </Container>
     </section>
   );

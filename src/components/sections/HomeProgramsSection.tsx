@@ -27,14 +27,14 @@ export function HomeProgramsSection({ programs }: HomeProgramsSectionProps) {
   return (
     <section
       data-surface="light"
-      className="bg-paper-2 text-ink section-space"
+      className="bg-paper text-ink section-space"
       aria-labelledby="judul-program-unggulan"
     >
       <Container>
         <ScrollReveal variant="up">
           <div className="border-line flex flex-col gap-4 border-b pb-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-label text-ink-muted">02 / Agenda Kerja</p>
+              <p className="text-label text-navy-800 font-semibold">Transparansi Kerja</p>
               <h2 id="judul-program-unggulan" className="text-h2 text-navy-950 mt-2 font-bold">
                 Program Kerja Kabinet
               </h2>
@@ -48,27 +48,20 @@ export function HomeProgramsSection({ programs }: HomeProgramsSectionProps) {
 
         {featured.length === 0 ? (
           <ScrollReveal variant="up" delay={0.08}>
-            <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <p className="text-h3 text-navy-950 font-bold">
-                  Agenda lintas Kementerian disiapkan secara terbuka untuk mahasiswa.
-                </p>
-                <p className="text-body measure text-ink-muted mt-3">
-                  Daftar program kerja, status pelaksanaan (direncanakan, berjalan, selesai), dan
-                  penanggung jawab tiap Kementerian akan tampil di sini segera setelah diisi
-                  pengurus.
-                </p>
-              </div>
-              <div className="border-line bg-paper flex flex-col justify-between gap-4 border p-6 lg:col-span-5">
-                <p className="text-label text-navy-800">Status Saat Ini</p>
-                <p className="text-sm text-ink-muted">
-                  Belum ada data program kerja terpublikasi di basis data.
-                </p>
+            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-baseline">
+              <p className="text-h3 text-navy-950 font-bold lg:col-span-6">
+                Agenda kerja lintas Kementerian disiapkan secara terbuka.
+              </p>
+              <p className="text-body measure text-ink-muted lg:col-span-4">
+                Daftar lengkap rencana, status pelaksanaan, dan penanggung jawab per Kementerian
+                akan muncul di sini setelah diisi pengurus.
+              </p>
+              <div className="lg:col-span-2 lg:text-right">
                 <Link
                   href="/program"
-                  className="text-navy-800 hover:text-navy-950 inline-flex min-h-[44px] items-center gap-2 font-mono text-xs font-semibold tracking-wider uppercase underline underline-offset-4"
+                  className="text-navy-800 hover:text-navy-950 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold uppercase underline underline-offset-4"
                 >
-                  <span>Buka direktori program</span>
+                  <span>Direktori</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </Link>
               </div>
@@ -76,13 +69,11 @@ export function HomeProgramsSection({ programs }: HomeProgramsSectionProps) {
           </ScrollReveal>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-            {/* Daftar bernomor (hover di desktop, akordeon di mobile) */}
             <ol className="divide-line border-line divide-y border-b lg:col-span-7">
               {featured.map((program, idx) => {
                 const isSelected = activeId === program.id;
                 return (
                   <li key={program.id}>
-                    {/* Desktop row */}
                     <div
                       onMouseEnter={() => setActiveId(program.id)}
                       onFocus={() => setActiveId(program.id)}
@@ -90,11 +81,13 @@ export function HomeProgramsSection({ programs }: HomeProgramsSectionProps) {
                     >
                       <Link
                         href={`/program/${program.slug}`}
-                        className="group flex items-baseline justify-between gap-6"
+                        className={`group flex items-baseline justify-between gap-6 transition-transform duration-300 ease-[var(--ease-out-expo)] ${
+                          isSelected ? "translate-x-2" : "hover:translate-x-1.5"
+                        }`}
                       >
                         <div className="flex items-baseline gap-5">
                           <span
-                            className={`font-mono text-sm font-bold transition-colors ${
+                            className={`font-mono text-sm font-bold ${
                               isSelected ? "text-navy-950" : "text-ink-muted"
                             }`}
                           >
@@ -120,7 +113,7 @@ export function HomeProgramsSection({ programs }: HomeProgramsSectionProps) {
                       </Link>
                     </div>
 
-                    {/* Mobile akordeon */}
+                    {/* Akordeon mobile */}
                     <div className="py-4 lg:hidden">
                       <button
                         type="button"
@@ -170,12 +163,11 @@ export function HomeProgramsSection({ programs }: HomeProgramsSectionProps) {
               })}
             </ol>
 
-            {/* Panel pratinjau sticky desktop */}
             {activeProgram && (
-              <div className="border-line bg-paper hidden border p-6 lg:sticky lg:top-24 lg:col-span-5 lg:block">
+              <div className="border-line bg-paper-2 hidden border p-6 lg:sticky lg:top-24 lg:col-span-5 lg:block">
                 <div className="flex items-center justify-between gap-2 font-mono text-xs uppercase">
                   <span className="text-navy-800 font-semibold">{activeProgram.kementerian}</span>
-                  <span className="bg-navy-950 text-gold-400 px-2 py-0.5">
+                  <span className="bg-gold-500 text-navy-950 px-2 py-0.5 font-bold">
                     {STATUS_LABEL[activeProgram.status]}
                   </span>
                 </div>

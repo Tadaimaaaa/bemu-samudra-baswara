@@ -1,11 +1,11 @@
 import { getKabarList, getPengurusList, getProgramList, getSiteSettings } from "@/lib/content";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { HomeManifesto } from "@/components/sections/HomeManifesto";
+import { HomeElementsShowcase } from "@/components/sections/HomeElementsShowcase";
 import { HomeProgramsSection } from "@/components/sections/HomeProgramsSection";
 import { HomeStrukturSection } from "@/components/sections/HomeStrukturSection";
 import { HomeKabarSection } from "@/components/sections/HomeKabarSection";
 import { HomeAspirasiSection } from "@/components/sections/HomeAspirasiSection";
-import { WaveDivider } from "@/components/motion/WaveDivider";
 
 export const revalidate = 60;
 
@@ -25,15 +25,11 @@ export default async function HomePage() {
   return (
     <>
       <HomeHero />
-      <WaveDivider from="navy" to="paper" />
       <HomeManifesto manifestoText={manifestoText} />
-      <WaveDivider from="paper" to="paper-2" flip />
+      <HomeElementsShowcase />
       <HomeProgramsSection programs={programRes.data} />
-      <WaveDivider from="paper-2" to="navy" />
       <HomeStrukturSection pengurus={pengurusRes.data} />
-      <WaveDivider from="navy" to="paper" flip />
       <HomeKabarSection articles={kabarRes.data} />
-      <WaveDivider from="paper" to="navy" />
       <HomeAspirasiSection />
     </>
   );

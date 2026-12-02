@@ -12,11 +12,18 @@ import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const MARQUEE_ITEMS = [
+  "Gelombang Samudra · Kekuatan & Persatuan",
+  "Pilar Tegak · Keteguhan & Teknologi",
+  "Cahaya Keemasan · Harapan & Dampak",
+  "Lengkungan Keemasan · Kesatuan Cita-Cita",
+] as const;
+
 export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
-  const starRef = useRef<SVGSVGElement>(null);
-  const emblemRef = useRef<HTMLDivElement>(null);
+  const waveRef = useRef<SVGSVGElement>(null);
+  const logoWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const tier = getMotionTier();
@@ -24,8 +31,8 @@ export function HomeHero() {
 
     const root = heroRef.current;
     let isCancelled = false;
-    let sparkleTween: gsap.core.Tween | null = null;
-    let scrollPillarTween: gsap.core.Tween | null = null;
+    let starTween: gsap.core.Tween | null = null;
+    let pillarTween: gsap.core.Tween | null = null;
     let observer: IntersectionObserver | null = null;
     let removePointer: (() => void) | null = null;
     let removeVisibility: (() => void) | null = null;
@@ -49,36 +56,48 @@ export function HomeHero() {
           return;
         }
 
-        // Koreografi masuk penuh (03-MOTION-SPEC.md)
+        // 1. Teks & highlight sapuan emas masuk kinetik
         tl.from(".hero-eyebrow", {
           opacity: 0,
-          y: 16,
-          duration: 0.65,
+          y: 14,
+          duration: 0.6,
           clearProps: "transform,opacity",
         })
           .from(
-            ".hero-rule",
+            ".hero-word-1",
+            {
+              yPercent: 110,
+              rotate: 2,
+              opacity: 0,
+              duration: 0.9,
+              clearProps: "transform,opacity",
+            },
+            "-=0.4"
+          )
+          .from(
+            ".hero-word-2",
+            {
+              yPercent: 110,
+              rotate: -1.5,
+              opacity: 0,
+              duration: 0.9,
+              clearProps: "transform,opacity",
+            },
+            "-=0.72"
+          )
+          .from(
+            ".hero-gold-sweep",
             {
               scaleX: 0,
               transformOrigin: "left center",
-              duration: 0.75,
+              duration: 0.85,
+              ease: "expo.out",
               clearProps: "transform",
-            },
-            "-=0.45"
-          )
-          .from(
-            ".hero-title-line",
-            {
-              yPercent: 105,
-              opacity: 0,
-              duration: 0.9,
-              stagger: 0.09,
-              clearProps: "transform,opacity",
             },
             "-=0.55"
           )
           .from(
-            ".hero-sub",
+            ".hero-bottom",
             {
               opacity: 0,
               y: 20,
@@ -89,24 +108,95 @@ export function HomeHero() {
             "-=0.55"
           );
 
-        if (emblemRef.current) {
-          tl.from(
-            emblemRef.current,
-            {
-              opacity: 0,
-              y: 28,
-              scale: 0.94,
-              duration: 0.95,
-              clearProps: "transform,opacity",
-            },
-            "-=0.75"
-          );
+        // 2. Animasi berlapis emblem logo dari bawah ke atas (gelombang -> pilar -> cahaya -> lengkungan)
+        if (logoWrapRef.current) {
+          const gelombang = logoWrapRef.current.querySelector('[data-part="gelombang"]');
+          const pilar = logoWrapRef.current.querySelector('[data-part="pilar"]');
+          const cahaya = logoWrapRef.current.querySelector('[data-part="cahaya"]');
+          const lengkungan = logoWrapRef.current.querySelector('[data-part="lengkungan"]');
+
+          if (gelombang && pilar && cahaya && lengkungan) {
+            tl.from(
+              gelombang,
+              { y: 18, opacity: 0, duration: 0.65, clearProps: "transform,opacity" },
+              0.18
+            )
+              .from(
+                pilar,
+                {
+                  scaleY: 0,
+                  transformOrigin: "bottom center",
+                  opacity: 0,
+                  duration: 0.65,
+                  clearProps: "transform,opacity",
+                },
+                0.34
+              )
+              .from(
+                cahaya,
+                {
+                  scale: 0.2,
+                  rotate: -45,
+                  transformOrigin: "center center",
+                  opacity: 0,
+                  duration: 0.6,
+                  ease: "back.out(1.6)",
+                  clearProps: "transform,opacity",
+                },
+                0.52
+              )
+              .from(
+                lengkungan,
+                {
+                  y: -12,
+                  opacity: 0,
+                  duration: 0.65,
+                  clearProps: "transform,opacity",
+                },
+                0.62
+              );
+
+            // Kilau pelan pada bintang Cahaya Keemasan
+            starTween = gsap.to(cahaya, {
+              scale: 1.08,
+              transformOrigin: "center center",
+              duration: 2.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              delay: 1.3,
+            });
+          }
         }
 
-        // Motif 1: Busur emas besar — parallax scroll halus
+        // 3. Scroll-driven kinetic split pada kata Samudra & Baswara
+        gsap.to(".hero-scroll-left", {
+          xPercent: -4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+
+        gsap.to(".hero-scroll-right", {
+          xPercent: 4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+
+        // 4. Parallax scroll & pointer pada busur emas dan kurva ombak latar
         if (arcRef.current) {
           gsap.to(arcRef.current, {
-            yPercent: 14,
+            yPercent: 18,
+            rotate: 6,
             ease: "none",
             scrollTrigger: {
               trigger: root,
@@ -115,62 +205,56 @@ export function HomeHero() {
               scrub: 0.8,
             },
           });
-
-          // Parallax pointer halus (±12 px, desktop pointer: fine saja)
-          if (hasFinePointer()) {
-            const arcX = gsap.quickTo(arcRef.current, "x", {
-              duration: 0.65,
-              ease: "power2.out",
-            });
-            const arcY = gsap.quickTo(arcRef.current, "y", {
-              duration: 0.65,
-              ease: "power2.out",
-            });
-
-            const onMove = (e: MouseEvent) => {
-              const nx = e.clientX / window.innerWidth - 0.5;
-              const ny = e.clientY / window.innerHeight - 0.5;
-              arcX(nx * 24);
-              arcY(ny * 20);
-            };
-
-            window.addEventListener("mousemove", onMove, { passive: true });
-            removePointer = () => window.removeEventListener("mousemove", onMove);
-          }
         }
 
-        // Motif 2: Satu bintang empat sudut emas berkilau pelan (pause saat tab/viewport tidak aktif)
-        if (starRef.current) {
-          sparkleTween = gsap.to(starRef.current, {
-            scale: 1.14,
-            opacity: 0.95,
-            duration: 2.2,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
+        if (waveRef.current) {
+          gsap.to(waveRef.current, {
+            xPercent: -6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.8,
+            },
           });
         }
 
-        // Indikator scroll dua garis pilar
-        scrollPillarTween = gsap.to(".hero-scroll-pillar", {
-          scaleY: 0.55,
+        if (hasFinePointer() && arcRef.current) {
+          const arcX = gsap.quickTo(arcRef.current, "x", { duration: 0.6, ease: "power2.out" });
+          const arcY = gsap.quickTo(arcRef.current, "y", { duration: 0.6, ease: "power2.out" });
+
+          const onMove = (e: MouseEvent) => {
+            const nx = e.clientX / window.innerWidth - 0.5;
+            const ny = e.clientY / window.innerHeight - 0.5;
+            arcX(nx * 28);
+            arcY(ny * 22);
+          };
+
+          window.addEventListener("mousemove", onMove, { passive: true });
+          removePointer = () => window.removeEventListener("mousemove", onMove);
+        }
+
+        // 5. Indikator scroll dua garis pilar
+        pillarTween = gsap.to(".hero-scroll-pillar", {
+          scaleY: 0.45,
           transformOrigin: "top center",
-          duration: 1.4,
+          duration: 1.3,
           repeat: -1,
           yoyo: true,
-          stagger: 0.15,
+          stagger: 0.16,
           ease: "sine.inOut",
         });
 
         const syncPlayback = (inView: boolean) => {
           const shouldPlay = inView && !document.hidden;
-          if (sparkleTween) {
-            if (shouldPlay) sparkleTween.play();
-            else sparkleTween.pause();
+          if (starTween) {
+            if (shouldPlay) starTween.play();
+            else starTween.pause();
           }
-          if (scrollPillarTween) {
-            if (shouldPlay) scrollPillarTween.play();
-            else scrollPillarTween.pause();
+          if (pillarTween) {
+            if (shouldPlay) pillarTween.play();
+            else pillarTween.pause();
           }
         };
 
@@ -212,103 +296,136 @@ export function HomeHero() {
   return (
     <section
       ref={heroRef}
-      className="text-paper relative flex min-h-[88svh] items-center overflow-hidden bg-[linear-gradient(155deg,var(--navy-950)_0%,var(--navy-900)_54%,var(--navy-800)_100%)] pt-28 pb-16 md:pt-32 md:pb-20"
+      data-surface="light"
+      className="bg-paper text-ink relative flex min-h-[92svh] flex-col justify-between overflow-hidden pt-24 md:pt-28"
     >
-      {/* Motif 1 (maks 2 motif/layar): Busur emas besar terpotong */}
+      {/* Lapisan grafis latar lembut di atas putih bersih (2 motif: busur + ombak tipis) */}
       <svg
         ref={arcRef}
         aria-hidden="true"
         viewBox="0 0 640 640"
-        className="text-gold-500/20 pointer-events-none absolute -top-24 -right-28 h-[380px] w-[380px] md:-top-32 md:-right-20 md:h-[580px] md:w-[580px]"
+        className="text-gold-500/30 pointer-events-none absolute -top-24 -right-24 h-[360px] w-[360px] md:-top-28 md:-right-16 md:h-[580px] md:w-[580px]"
         fill="none"
       >
         <path
-          d="M124 520 A245 245 0 1 1 542 225"
+          d="M128 528 A245 245 0 1 1 545 220"
           stroke="currentColor"
-          strokeWidth="26"
+          strokeWidth="22"
           strokeLinecap="butt"
         />
       </svg>
 
-      <Container className="relative w-full">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Kolom utama */}
-          <div className="lg:col-span-8">
-            <div className="hero-eyebrow hero-fade flex items-center gap-3">
-              {/* Motif 2: Satu bintang empat sudut emas */}
-              <svg
-                ref={starRef}
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="text-gold-500 h-4 w-4 shrink-0 opacity-75"
-                fill="currentColor"
-              >
-                <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z" />
-              </svg>
-              <p className="text-gold-400 font-mono text-xs tracking-[0.12em] uppercase">
-                {siteConfig.organizationName} · Periode {siteConfig.period}
-              </p>
-            </div>
+      <svg
+        ref={waveRef}
+        aria-hidden="true"
+        viewBox="0 0 1440 160"
+        preserveAspectRatio="none"
+        className="text-navy-100/75 pointer-events-none absolute right-0 bottom-12 left-0 h-28 w-[112%] -ml-[6%] md:h-40"
+        fill="none"
+      >
+        <path
+          d="M0,96 C260,156 540,24 820,84 C1090,140 1280,46 1440,76"
+          stroke="currentColor"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M0,126 C290,170 570,56 850,112 C1110,162 1290,74 1440,104"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      </svg>
 
-            <div className="hero-rule bg-gold-500/45 mt-4 h-px w-24" aria-hidden="true" />
+      <Container className="relative flex flex-1 flex-col justify-center py-8 md:py-12">
+        {/* Baris atas: identitas organisasi + emblem hidup tanpa kotak border */}
+        <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
+          <div className="hero-eyebrow hero-fade flex items-center gap-3">
+            <span className="bg-navy-950 inline-block h-2 w-2" aria-hidden="true" />
+            <p className="text-navy-800 font-mono text-xs font-semibold tracking-[0.12em] uppercase">
+              {siteConfig.organizationName} · {siteConfig.period}
+            </p>
+          </div>
 
-            <h1 className="text-display-xl text-paper mt-6 font-bold">
-              <span className="block overflow-hidden pb-1">
-                <span className="hero-title-line hero-fade block">Kabinet</span>
+          <div ref={logoWrapRef} className="hero-fade relative flex items-center gap-4">
+            <CabinetLogoSlot
+              variant="full-color"
+              className="h-24 w-24 sm:h-32 sm:w-32 lg:h-36 lg:w-36"
+            />
+          </div>
+        </div>
+
+        {/* Tipografi utama monumental di atas putih */}
+        <div className="mt-4 md:mt-2">
+          <p className="hero-eyebrow hero-fade text-ink-muted font-mono text-xs tracking-[0.16em] uppercase">
+            Kabinet
+          </p>
+          <h1 className="text-display-xl text-navy-950 mt-2 font-bold">
+            <span className="hero-scroll-left block overflow-hidden pb-1">
+              <span className="hero-word-1 hero-fade block">Samudra</span>
+            </span>
+            <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[9%]">
+              <span className="hero-word-2 hero-fade relative inline-block px-1">
+                <span
+                  aria-hidden="true"
+                  className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"
+                />
+                <span>Baswara</span>
               </span>
-              <span className="block overflow-hidden pb-2">
-                <span className="hero-title-line hero-fade block">
-                  Samudra <span className="text-gold-400">Baswara</span>
-                </span>
-              </span>
-            </h1>
+            </span>
+          </h1>
+        </div>
 
-            <p className="hero-sub hero-fade text-body measure text-navy-100 mt-6 text-lg sm:text-xl">
+        {/* Baris bawah: tagline + CTA + indikator gulir */}
+        <div className="mt-10 grid grid-cols-1 items-end gap-8 md:mt-12 md:grid-cols-12">
+          <div className="hero-bottom hero-fade md:col-span-7">
+            <p className="text-body measure text-ink text-lg font-medium sm:text-xl">
               &ldquo;{siteConfig.tagline}&rdquo;
             </p>
-
-            <div className="hero-sub hero-fade mt-9 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-wrap items-center gap-3.5">
               <MagneticButton>
                 <Button href="/program" variant="primary">
                   Lihat Program Kerja
                 </Button>
               </MagneticButton>
-              <Button href="/aspirasi" variant="secondary-dark">
+              <Button href="/aspirasi" variant="secondary">
                 Sampaikan Aspirasi
               </Button>
             </div>
           </div>
 
-          {/* Kolom simbol kabinet (varian reversed di latar navy) */}
-          <div
-            ref={emblemRef}
-            className="hero-fade flex flex-col items-start lg:col-span-4 lg:items-center"
-          >
-            <div className="border-line-dark bg-navy-950/55 relative flex w-full max-w-[300px] flex-col items-center border p-7 sm:p-9">
-              <CabinetLogoSlot variant="reversed" className="h-44 w-44 sm:h-52 sm:w-52" />
-              <div className="border-line-dark mt-5 w-full border-t pt-4 text-center">
-                <p className="text-gold-400 font-mono text-[11px] tracking-[0.14em] uppercase">
-                  Simbol Kabinet
-                </p>
-                <p className="text-navy-300 mt-1 text-xs">
-                  Gelombang · Pilar · Cahaya · Lengkungan
-                </p>
-              </div>
-            </div>
+          <div className="hero-bottom hero-fade flex items-center gap-3 md:col-span-5 md:justify-end">
+            <span aria-hidden="true" className="flex items-start gap-1.5">
+              <span className="hero-scroll-pillar bg-navy-950 block h-7 w-[2px]" />
+              <span className="hero-scroll-pillar bg-gold-600 block h-7 w-[2px]" />
+            </span>
+            <span className="text-ink-muted font-mono text-[11px] tracking-[0.14em] uppercase">
+              Gulir ke bawah
+            </span>
           </div>
         </div>
-
-        {/* Indikator scroll dua garis vertikal (pilar) */}
-        <div aria-hidden="true" className="mt-12 flex items-center gap-3 pt-4 md:mt-16">
-          <span className="flex items-start gap-1.5">
-            <span className="hero-scroll-pillar bg-gold-500 block h-7 w-[1.5px]" />
-            <span className="hero-scroll-pillar bg-paper/55 block h-7 w-[1.5px]" />
-          </span>
-          <span className="text-navy-300 font-mono text-[11px] tracking-[0.14em] uppercase">
-            Gulir untuk menjelajah
-          </span>
-        </div>
       </Container>
+
+      {/* Pita teks kinetik */}
+      <div
+        data-surface="dark"
+        aria-label="Nilai Kabinet Samudra Baswara"
+        className="marquee-wrap bg-navy-950 text-paper border-line-dark relative w-full overflow-hidden border-y py-3"
+      >
+        <div className="marquee-track items-center gap-8 font-mono text-xs tracking-[0.14em] uppercase">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span key={`${item}-${idx}`} className="inline-flex shrink-0 items-center gap-8">
+              <span>{item}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 12 12"
+                className="text-gold-500 h-2.5 w-2.5 shrink-0"
+                fill="currentColor"
+              >
+                <path d="M6 0L7.4 4.6L12 6L7.4 7.4L6 12L4.6 7.4L0 6L4.6 4.6Z" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

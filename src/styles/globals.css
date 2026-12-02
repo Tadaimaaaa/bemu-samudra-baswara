@@ -17,13 +17,13 @@
   --gold-200: #ffe98a;
   --gold-100: #fff5cc;
 
-  /* Netral hangat */
-  --paper: #faf8f2;
-  --paper-2: #f1eee4;
+  /* Netral dasar putih bersih (v0.4) */
+  --paper: #ffffff;
+  --paper-2: #f5f6f9;
   --ink: #0b1626;
   --ink-muted: #4b586a;
-  --line: rgba(19, 53, 90, 0.14);
-  --line-dark: rgba(250, 248, 242, 0.18);
+  --line: rgba(19, 53, 90, 0.12);
+  --line-dark: rgba(255, 255, 255, 0.18);
 
   /* Token gerak (03-MOTION-SPEC.md) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -33,7 +33,7 @@
   --dur-section: 1000ms;
 
   /* Spasi antar-section (02-DESIGN-SYSTEM.md) */
-  --section-space: clamp(5rem, 10vw, 9rem);
+  --section-space: clamp(4.5rem, 9vw, 8.5rem);
 }
 
 @theme inline {
@@ -86,7 +86,7 @@
 
 @layer base {
   html {
-    background-color: var(--navy-950);
+    background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
     overflow-x: clip;
@@ -105,12 +105,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--gold-500);
+    outline: 2px solid var(--navy-800);
     outline-offset: 3px;
   }
 
-  [data-surface="light"] :focus-visible {
-    outline-color: var(--navy-800);
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--gold-500);
   }
 }
 
@@ -166,7 +166,7 @@
   padding-block: var(--section-space);
 }
 
-/* Micro-interaction tautan: garis bawah menggambar dari kiri (03-MOTION-SPEC.md) */
+/* Micro-interaction tautan: garis bawah menggambar dari kiri */
 .link-draw {
   position: relative;
 }
@@ -189,10 +189,35 @@
   transform: scaleX(1);
 }
 
+/* Pita teks kinetik (pure transform, jeda saat hover) */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
 /* Menghormati prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .marquee-track {
+    animation: none;
   }
 
   *,

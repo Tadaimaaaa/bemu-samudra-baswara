@@ -93,30 +93,28 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
       aria-modal="true"
       aria-label="Navigasi utama"
       aria-hidden={!isOpen}
-      className={`bg-navy-950 text-paper fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto transition-[transform,opacity,visibility] duration-300 ease-[var(--ease-in-out-quart)] lg:hidden ${
+      data-surface="light"
+      className={`bg-paper text-ink fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto transition-[transform,opacity,visibility] duration-300 ease-[var(--ease-in-out-quart)] lg:hidden ${
         isOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-4 opacity-0"
       }`}
     >
-      {/* Aksen ombak tipis di bagian atas menu mobile */}
+      {/* Garis aksen ombak tipis di puncak */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 390 24"
+        viewBox="0 0 390 20"
         preserveAspectRatio="none"
-        className="text-navy-900 pointer-events-none absolute top-0 right-0 left-0 h-6 w-full"
+        className="text-navy-800/15 pointer-events-none absolute top-0 right-0 left-0 h-5 w-full"
       >
-        <path
-          fill="currentColor"
-          d="M0,0 L390,0 L390,10 C310,24 210,2 120,16 C65,24 25,18 0,12 Z"
-        />
+        <path fill="currentColor" d="M0,0 L390,0 L390,8 C310,20 210,2 120,14 C65,20 25,14 0,10 Z" />
       </svg>
 
       <div className="relative flex min-h-full flex-col justify-between px-4 pt-4 pb-8 sm:px-6">
-        <div className="border-line-dark flex items-center justify-between border-b pb-4">
+        <div className="border-line flex items-center justify-between border-b pb-4">
           <div>
-            <p className="font-display text-base font-bold tracking-tight text-paper">
+            <p className="font-display text-navy-950 text-base font-bold tracking-tight">
               {siteConfig.shortName}
             </p>
-            <p className="text-gold-400 font-mono text-[11px] tracking-widest uppercase">
+            <p className="text-navy-700 font-mono text-[11px] tracking-widest uppercase">
               {siteConfig.cabinetName}
             </p>
           </div>
@@ -127,14 +125,14 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
             onClick={onClose}
             aria-label="Tutup menu navigasi"
             tabIndex={isOpen ? 0 : -1}
-            className="border-line-dark text-paper hover:border-gold-500 hover:text-gold-400 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border transition-colors"
+            className="border-line text-navy-950 hover:border-navy-800 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border transition-colors"
           >
             <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
         <nav aria-label="Menu seluler" className="my-6">
-          <ul className="divide-line-dark divide-y">
+          <ul className="divide-line divide-y">
             {primaryNavItems.map((item, idx) => {
               const isActive =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -147,11 +145,11 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
                     tabIndex={isOpen ? 0 : -1}
                     aria-current={isActive ? "page" : undefined}
                     className={`flex min-h-[48px] items-center justify-between py-2.5 transition-colors ${
-                      isActive ? "text-gold-400" : "text-paper hover:text-gold-400"
+                      isActive ? "text-navy-950 font-bold" : "text-ink-muted hover:text-navy-950"
                     }`}
                   >
                     <span className="flex items-baseline gap-3">
-                      <span className="text-navy-300 font-mono text-xs">
+                      <span className="text-navy-700 font-mono text-xs">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <span className="font-display text-xl font-semibold tracking-tight">
@@ -159,7 +157,9 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
                       </span>
                     </span>
                     {isActive && (
-                      <span className="font-mono text-[11px] tracking-widest uppercase">Aktif</span>
+                      <span className="bg-gold-500 text-navy-950 px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest uppercase">
+                        Aktif
+                      </span>
                     )}
                   </Link>
                 </li>
@@ -168,7 +168,7 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
           </ul>
         </nav>
 
-        <div className="border-line-dark space-y-4 border-t pt-5">
+        <div className="border-line space-y-4 border-t pt-5">
           <div onClick={onClose}>
             <Button href="/aspirasi" variant="primary" className="w-full justify-center">
               Sampaikan Aspirasi
@@ -176,7 +176,7 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-navy-300 font-mono">
+            <span className="text-ink-muted font-mono">
               {siteConfig.organizationName} · {siteConfig.period}
             </span>
             {siteConfig.socials[0] && (
@@ -185,7 +185,7 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={isOpen ? 0 : -1}
-                className="text-gold-400 hover:text-gold-200 inline-flex min-h-[44px] items-center gap-1 font-mono"
+                className="text-navy-800 hover:text-navy-950 inline-flex min-h-[44px] items-center gap-1 font-mono font-semibold"
               >
                 {siteConfig.socials[0].handle}
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />

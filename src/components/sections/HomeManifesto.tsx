@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getMotionTier } from "@/lib/motion";
 import { Container } from "@/components/ui/Container";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,15 +25,15 @@ export function HomeManifesto({ manifestoText }: HomeManifestoProps) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".manifesto-word",
-        { opacity: 0.22 },
+        { opacity: 0.16 },
         {
           opacity: 1,
           stagger: 0.04,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 72%",
-            end: "bottom 58%",
+            start: "top 75%",
+            end: "center 48%",
             scrub: 0.5,
           },
         }
@@ -49,30 +50,28 @@ export function HomeManifesto({ manifestoText }: HomeManifestoProps) {
       className="bg-paper text-ink section-space"
       aria-labelledby="judul-manifesto"
     >
-      <Container>
+      <Container className="space-y-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="flex items-start gap-4 lg:col-span-4">
-            {/* Motif dua garis vertikal (pilar) */}
+          <div className="flex items-start gap-4 lg:col-span-3">
             <div aria-hidden="true" className="mt-1 flex gap-1.5">
-              <span className="bg-navy-800 block h-10 w-[2px]" />
+              <span className="bg-navy-950 block h-10 w-[2px]" />
               <span className="bg-gold-600 block h-10 w-[2px]" />
             </div>
             <div>
-              <p className="text-label text-ink-muted">01 / Sikap Kabinet</p>
-              <h2 id="judul-manifesto" className="text-h3 text-navy-950 mt-2 font-bold">
-                Manifesto Gerak
-              </h2>
+              <p id="judul-manifesto" className="text-label text-navy-800 font-semibold">
+                Manifesto Kabinet
+              </p>
               <Link
                 href="/tentang"
-                className="text-navy-800 hover:text-navy-950 mt-4 inline-flex min-h-[44px] items-center font-mono text-xs font-semibold tracking-wider uppercase underline underline-offset-4"
+                className="text-ink-muted hover:text-navy-950 mt-2 inline-flex min-h-[44px] items-center font-mono text-xs underline underline-offset-4"
               >
-                Kenali Samudra Baswara →
+                Tentang kami →
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-8">
-            <p className="font-display text-navy-950 text-[clamp(1.65rem,3.4vw,2.75rem)] leading-[1.2] font-semibold tracking-[-0.02em]">
+          <div className="lg:col-span-9">
+            <p className="font-display text-navy-950 text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.16] font-bold tracking-[-0.025em]">
               {words.map((word, idx) => (
                 <span key={`${word}-${idx}`} className="manifesto-word inline-block">
                   {word}
@@ -81,6 +80,30 @@ export function HomeManifesto({ manifestoText }: HomeManifestoProps) {
               ))}
             </p>
           </div>
+        </div>
+
+        {/* Belah dua terbuka tanpa kotak berat: Samudra & Baswara */}
+        <div className="border-line grid grid-cols-1 gap-8 border-t pt-8 md:grid-cols-2 md:gap-12">
+          <ScrollReveal variant="up">
+            <div className="space-y-2">
+              <p className="text-label text-navy-800 font-semibold">Samudra</p>
+              <p className="text-body measure text-ink-muted">
+                Menggambarkan keluasan, kedalaman, dan kekuatan yang besar. Tersusun dari jutaan
+                gelombang yang bergerak bersama, sebagaimana kabinet tersusun dari banyak individu
+                dengan ide dan potensi berbeda.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          <ScrollReveal variant="up" delay={0.1}>
+            <div className="space-y-2">
+              <p className="text-label text-navy-800 font-semibold">Baswara</p>
+              <p className="text-body measure text-ink-muted">
+                Cahaya atau sinar yang memancarkan harapan. Menjadi penuntun arah sekaligus penanda
+                bahwa kekuatan harus menghasilkan manfaat nyata bagi mahasiswa.
+              </p>
+            </div>
+          </ScrollReveal>
         </div>
       </Container>
     </section>

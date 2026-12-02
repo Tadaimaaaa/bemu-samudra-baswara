@@ -38,23 +38,23 @@ Nilai brand diambil langsung dari logo: navy `#13355A`, emas `#FFCC00`.
   --gold-200: #FFE98A;
   --gold-100: #FFF5CC;
 
-  /* Netral hangat */
-  --paper:    #FAF8F2;
-  --paper-2:  #F1EEE4;
+  /* Netral bersih (v0.4: dasar putih bersih) */
+  --paper:    #FFFFFF;
+  --paper-2:  #F5F6F9;
   --ink:      #0B1626;
   --ink-muted:#4B586A;
-  --line:     rgba(19, 53, 90, 0.14);
+  --line:     rgba(19, 53, 90, 0.12);
 }
 ```
 
 ### Aturan pemakaian warna
 
-- Proporsi kasar: **navy dominan (±60%)**, paper (±30%), emas **maksimal ±10%** per layar.
+- Proporsi v0.4: **dasar putih bersih (`--paper`) dominan (±65%)**, navy untuk tipografi tajam/grafis/panggung fokus (±25%), emas **maksimal ±10%** per layar sebagai fill, highlight, dan penanda.
 - **Emas tidak boleh jadi warna teks di atas background terang** (kontras ±1,5:1, gagal WCAG). Di atas terang, emas hanya untuk fill, garis, atau penanda; teks tetap navy/ink.
 - Emas di atas navy-800/900/950 aman (±8:1 atau lebih), boleh untuk teks besar dan aksen.
 - **Logo di background gelap:** bagian navy logo akan hilang di atas navy. Buat varian *reversed*: bagian navy menjadi `--paper`, bagian emas tetap. Logo wajib dibuat sebagai SVG dengan warna lewat CSS variable agar kedua varian satu sumber.
-- Gradien: hanya navy-950 → navy-800 (satu rumpun warna) untuk kedalaman background. **Dilarang** gradien ungu/pink/biru-neon, dan dilarang gradient text.
-- Background utama bukan putih murni; pakai `--paper`.
+- Gradien: hanya navy-950 → navy-800 (satu rumpun warna) untuk kedalaman background bila memakai blok gelap. **Dilarang** gradien ungu/pink/biru-neon, dan dilarang gradient text.
+- Background utama memakai `--paper` (`#FFFFFF`) agar cerah, lega, dan selaras dengan logo di atas putih.
 
 ## 3. Tipografi
 

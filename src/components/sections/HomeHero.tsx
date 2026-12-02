@@ -287,7 +287,7 @@ export function HomeHero() {
     <section
       ref={heroRef}
       data-surface="light"
-      className="bg-paper text-ink relative flex min-h-[92svh] flex-col justify-between overflow-hidden pt-24 md:pt-28"
+      className="bg-paper text-ink relative flex min-h-[88svh] flex-col justify-between overflow-hidden pt-20 md:pt-24"
     >
       {/* Lapisan grafis latar lembut di atas putih bersih (2 motif: busur + ombak tipis) */}
       <svg
@@ -325,46 +325,39 @@ export function HomeHero() {
         />
       </svg>
 
-      <Container className="relative flex flex-1 flex-col justify-center py-8 md:py-12">
-        {/* Baris atas: logo kabinet + Kabinet Samudra Baswara, plus emblem hidup di kanan */}
-        <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center">
-          <div className="hero-eyebrow hero-fade flex items-center gap-3">
-            <CabinetLogoSlot variant="full-color" className="h-9 w-9 shrink-0" />
-            <p className="text-navy-950 font-sans text-sm font-semibold tracking-tight sm:text-base">
-              {siteConfig.cabinetName}
-            </p>
-          </div>
+      <Container className="relative flex flex-1 flex-col justify-center py-4 md:py-8">
+        {/* Blok utama atas: logo + Kabinet Samudra Baswara langsung diikuti judul Badan Eksekutif Mahasiswa */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <div className="hero-eyebrow hero-fade flex items-center gap-3">
+              <CabinetLogoSlot variant="full-color" className="h-9 w-9 shrink-0" />
+              <p className="text-navy-950 font-sans text-sm font-semibold tracking-tight sm:text-base">
+                {siteConfig.cabinetName}
+              </p>
+            </div>
 
-          <div ref={logoWrapRef} className="hero-fade relative flex items-center gap-4">
-            <CabinetLogoSlot
-              variant="full-color"
-              className="h-24 w-24 sm:h-32 sm:w-32 lg:h-36 lg:w-36"
-            />
-          </div>
-        </div>
-
-        {/* Tipografi utama monumental di atas putih */}
-        <div className="mt-4 md:mt-2">
-          <p className="hero-eyebrow hero-fade text-ink-muted font-mono text-xs tracking-[0.14em] uppercase">
-            {siteConfig.organizationName} · Periode {siteConfig.period}
-          </p>
-          <h1 className="font-display text-navy-950 mt-2 text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
-            <span className="hero-scroll-left block overflow-hidden pb-1">
-              <span className="hero-word-line hero-fade block">Badan</span>
-            </span>
-            <span className="block overflow-hidden py-1 md:pl-[5%]">
-              <span className="hero-word-line hero-fade block">Eksekutif</span>
-            </span>
-            <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[10%]">
-              <span className="hero-word-line hero-fade relative inline-block px-1.5 font-normal italic">
-                <span
-                  aria-hidden="true"
-                  className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"
-                />
-                <span>Mahasiswa</span>
+            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.75rem,7vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
+              <span className="hero-scroll-left block overflow-hidden pb-1">
+                <span className="hero-word-line hero-fade block">Badan</span>
               </span>
-            </span>
-          </h1>
+              <span className="block overflow-hidden py-1 md:pl-[5%]">
+                <span className="hero-word-line hero-fade block">Eksekutif</span>
+              </span>
+              <span className="hero-scroll-right block overflow-hidden pt-1 pb-3 md:pl-[10%]">
+                <span className="hero-word-line hero-fade relative inline-block px-1.5 font-normal italic">
+                  <span
+                    aria-hidden="true"
+                    className="hero-gold-sweep bg-gold-500/85 absolute right-0 bottom-1 left-0 -z-10 h-[34%]"
+                  />
+                  <span>Mahasiswa</span>
+                </span>
+              </span>
+            </h1>
+          </div>
+
+          <div ref={logoWrapRef} className="hero-fade hidden lg:col-span-4 lg:flex lg:justify-end">
+            <CabinetLogoSlot variant="full-color" className="h-44 w-44 xl:h-52 xl:w-52" />
+          </div>
         </div>
 
         {/* Baris bawah: tagline + CTA + indikator gulir */}

@@ -50,12 +50,12 @@ export function SiteHeader() {
                 className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-[1.06]"
               />
             </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-navy-950 text-base font-bold tracking-tight">
-                {siteConfig.shortName}
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-navy-950 text-sm font-bold tracking-tight whitespace-nowrap sm:text-base">
+                {siteConfig.shortName} {siteConfig.campus}
               </span>
-              <span className="text-ink-muted font-mono text-[10px] tracking-[0.12em] uppercase">
-                Samudra Baswara
+              <span className="text-ink-muted text-[11px] font-medium tracking-[0.04em] whitespace-nowrap">
+                {siteConfig.cabinetName}
               </span>
             </span>
           </Link>

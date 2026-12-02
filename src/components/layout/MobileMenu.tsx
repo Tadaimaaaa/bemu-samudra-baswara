@@ -111,10 +111,10 @@ export function MobileMenu({ isOpen, pathname, onClose, returnFocusRef }: Mobile
       <div className="relative flex min-h-full flex-col justify-between px-4 pt-4 pb-8 sm:px-6">
         <div className="border-line flex items-center justify-between border-b pb-4">
           <div>
-            <p className="font-display text-navy-950 text-base font-bold tracking-tight">
-              {siteConfig.shortName}
+            <p className="font-display text-navy-950 text-sm font-bold tracking-tight sm:text-base">
+              {siteConfig.shortName} {siteConfig.campus}
             </p>
-            <p className="text-navy-700 font-mono text-[11px] tracking-widest uppercase">
+            <p className="text-navy-700 text-[11px] font-medium tracking-[0.04em]">
               {siteConfig.cabinetName}
             </p>
           </div>

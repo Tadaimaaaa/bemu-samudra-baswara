@@ -24,7 +24,7 @@ export function HomeHero() {
 
     const root = heroRef.current;
     let isCancelled = false;
-    const ambientTweens: gsap.core.Tween[] = [];
+    const ambientControls: gsap.core.Animation[] = [];
     let observer: IntersectionObserver | null = null;
     let removePointer: (() => void) | null = null;
     let removeVisibility: (() => void) | null = null;
@@ -90,7 +90,7 @@ export function HomeHero() {
             "-=0.55"
           );
 
-        // 2. Animasi masuk berlapis + gerak hidup logo kabinet di sisi kanan
+        // 2. Animasi penyusunan 4 bagian logo kabinet berulang pelan tanpa henti (~7,1 dtk/siklus)
         const logoStage = logoStageRef.current;
         const logoFloat = logoFloatRef.current;
         if (logoStage && logoFloat) {
@@ -100,116 +100,109 @@ export function HomeHero() {
           const cahaya = logoFloat.querySelector<SVGElement>('[data-part="cahaya"]');
           const lengkungan = logoFloat.querySelector<SVGElement>('[data-part="lengkungan"]');
 
-          if (halo) {
-            tl.from(halo, { opacity: 0, scale: 0.84, duration: 0.9, ease: "expo.out" }, 0.25);
-            ambientTweens.push(
-              gsap.to(halo, {
-                scale: 1.045,
-                opacity: 0.45,
-                duration: 3.8,
-                yoyo: true,
-                repeat: -1,
-                ease: "sine.inOut",
-                delay: 1.3,
-              })
-            );
-          }
+          const logoParts = [gelombang, pilar, cahaya, lengkungan].filter(
+            (part): part is SVGElement => part !== null
+          );
 
+          const logoLoop = gsap.timeline({ repeat: -1, repeatDelay: 0.45 });
+
+          // Reset kondisi awal setiap siklus agar pengulangan mulus
           if (gelombang) {
-            tl.fromTo(
-              gelombang,
-              { clipPath: "inset(0 100% 0 0)" },
-              {
-                clipPath: "inset(0 0% 0 0)",
-                duration: 0.75,
-                clearProps: "clipPath",
-              },
-              0.2
-            );
-            ambientTweens.push(
-              gsap.to(gelombang, {
-                x: 4,
-                duration: 4.0,
-                yoyo: true,
-                repeat: -1,
-                ease: "sine.inOut",
-                delay: 1.6,
-              })
-            );
+            logoLoop.set(gelombang, { clipPath: "inset(0 100% 0 0)", opacity: 1 }, 0);
           }
-
           if (pilar) {
-            tl.fromTo(
-              pilar,
-              { scaleY: 0, opacity: 0, transformOrigin: "bottom center" },
-              {
-                scaleY: 1,
-                opacity: 1,
-                duration: 0.65,
-                clearProps: "transform,opacity",
-              },
-              0.38
+            logoLoop.set(pilar, { scaleY: 0, opacity: 0, transformOrigin: "bottom center" }, 0);
+          }
+          if (cahaya) {
+            logoLoop.set(
+              cahaya,
+              { scale: 0.35, rotation: -18, opacity: 0, transformOrigin: "center center" },
+              0
+            );
+          }
+          if (lengkungan) {
+            logoLoop.set(lengkungan, { clipPath: "inset(0 100% 0 0)", opacity: 1 }, 0);
+          }
+          if (halo) {
+            logoLoop.set(halo, { scale: 0.82, opacity: 0 }, 0);
+          }
+
+          // Tahap 1: Gelombang menyapu masuk pelan dari kiri
+          if (gelombang) {
+            logoLoop.to(
+              gelombang,
+              { clipPath: "inset(0 0% 0 0)", duration: 1.15, ease: "power3.out" },
+              0
             );
           }
 
+          // Tahap 2: Pilar tumbuh tegak ke atas pelan
+          if (pilar) {
+            logoLoop.to(pilar, { scaleY: 1, opacity: 1, duration: 1.1, ease: "power3.out" }, 0.85);
+          }
+
+          // Tahap 3: Cahaya bintang mekar pelan + halo emas mengembang lembut
           if (cahaya) {
-            tl.fromTo(
+            logoLoop.to(
               cahaya,
-              { scale: 0.35, rotation: -20, opacity: 0, transformOrigin: "center center" },
               {
                 scale: 1,
                 rotation: 0,
                 opacity: 1,
-                duration: 0.65,
-                ease: "back.out(1.5)",
-                clearProps: "transform,opacity",
+                duration: 1.2,
+                ease: "back.out(1.3)",
               },
-              0.65
+              1.65
             );
-            ambientTweens.push(
-              gsap.to(cahaya, {
-                scale: 1.075,
-                transformOrigin: "center center",
-                duration: 2.4,
-                yoyo: true,
-                repeat: -1,
-                ease: "sine.inOut",
-                delay: 1.4,
-              })
-            );
-          }
-
-          if (lengkungan) {
-            tl.fromTo(
-              lengkungan,
-              { clipPath: "inset(0 100% 0 0)" },
+            logoLoop.to(
+              cahaya,
               {
-                clipPath: "inset(0 0% 0 0)",
-                duration: 0.7,
-                clearProps: "clipPath",
-              },
-              0.95
-            );
-            ambientTweens.push(
-              gsap.to(lengkungan, {
-                y: -4,
-                duration: 3.2,
+                scale: 1.07,
+                duration: 0.35,
                 yoyo: true,
-                repeat: -1,
+                repeat: 1,
                 ease: "sine.inOut",
-                delay: 1.6,
-              })
+              },
+              2.9
+            );
+          }
+          if (halo) {
+            logoLoop.to(
+              halo,
+              { scale: 1.08, opacity: 0.55, duration: 1.1, ease: "power2.out" },
+              1.75
+            );
+            logoLoop.to(halo, { scale: 1.18, opacity: 0, duration: 0.85, ease: "power2.in" }, 2.85);
+          }
+
+          // Tahap 4: Lengkungan keemasan merangkum pelan dari kiri ke kanan
+          if (lengkungan) {
+            logoLoop.to(
+              lengkungan,
+              { clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: "power3.out" },
+              2.45
             );
           }
 
-          ambientTweens.push(
+          // Jeda tenang menampilkan logo utuh (3.65s - 5.65s), lalu larut lembut untuk mengulang
+          if (logoParts.length > 0) {
+            logoLoop.to(
+              logoParts,
+              { opacity: 0, duration: 0.9, stagger: 0.08, ease: "power2.inOut" },
+              5.65
+            );
+          }
+
+          ambientControls.push(logoLoop);
+
+          // Apungan sangat halus di atas panggung putih
+          ambientControls.push(
             gsap.to(logoFloat, {
-              y: -8,
-              duration: 3.6,
+              y: -6,
+              duration: 4.2,
               yoyo: true,
               repeat: -1,
               ease: "sine.inOut",
-              delay: 1.3,
             })
           );
 
@@ -305,9 +298,9 @@ export function HomeHero() {
 
         const syncPlayback = (inView: boolean) => {
           const shouldPlay = inView && !document.hidden;
-          for (const tween of ambientTweens) {
-            if (shouldPlay) tween.play();
-            else tween.pause();
+          for (const anim of ambientControls) {
+            if (shouldPlay) anim.play();
+            else anim.pause();
           }
         };
 

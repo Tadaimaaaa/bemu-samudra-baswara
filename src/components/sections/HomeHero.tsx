@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getMotionTier, hasFinePointer } from "@/lib/motion";
 import { siteConfig } from "@/lib/site";
-import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { MagneticButton } from "@/components/motion/MagneticButton";
@@ -252,7 +251,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
     <section
       ref={heroRef}
       data-surface="light"
-      className="bg-paper text-ink border-line relative flex min-h-[82svh] flex-col justify-center overflow-hidden border-b pt-20 pb-12 md:pt-24 md:pb-16"
+      className="bg-paper text-ink border-line relative flex min-h-[100svh] flex-col justify-center overflow-hidden border-b pt-[88px] pb-10 lg:pt-[96px] lg:pb-12"
     >
       {/* Lapisan grafis latar lembut di atas putih bersih (2 motif: busur + ombak tipis) */}
       <svg
@@ -290,18 +289,18 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
         />
       </svg>
 
-      <Container className="relative py-4 md:py-6">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+      <div className="relative w-full px-4 py-4 sm:px-6 md:py-6 lg:px-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
           {/* Kolom kiri: Logo + Kabinet Samudra Baswara + Badan Eksekutif Mahasiswa + Tagline & CTA */}
           <div className="lg:col-span-6">
             <div ref={eyebrowLogoRef} className="hero-eyebrow hero-fade flex items-center gap-3">
-              <CabinetLogoSlot variant="full-color" className="h-9 w-9 shrink-0" />
-              <p className="text-navy-950 font-sans text-sm font-semibold tracking-tight sm:text-base">
+              <CabinetLogoSlot variant="full-color" className="h-10 w-10 shrink-0" />
+              <p className="text-navy-950 font-sans text-base font-semibold tracking-tight sm:text-lg">
                 {siteConfig.cabinetName}
               </p>
             </div>
 
-            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.6rem,5.8vw,5.25rem)] leading-[0.98] font-medium tracking-[-0.025em]">
+            <h1 className="font-display text-navy-950 mt-5 text-[clamp(2.85rem,6.2vw,5.75rem)] leading-[0.98] font-medium tracking-[-0.025em]">
               <span className="hero-scroll-left block overflow-hidden pb-1">
                 <span className="hero-word-line hero-fade block">Badan</span>
               </span>
@@ -339,7 +338,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
           {/* Kolom kanan: Foto Kepengurusan */}
           <div ref={photoFrameRef} className="hero-fade lg:col-span-6">
             <figure className="space-y-3">
-              <div className="border-line bg-navy-900 relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border lg:min-h-[420px]">
+              <div className="border-line bg-navy-900 relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border lg:min-h-[460px]">
                 {heroFotoUrl ? (
                   <Image
                     src={heroFotoUrl}
@@ -354,7 +353,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
                     text="FOTO: Foto bersama kepengurusan Kabinet Samudra Baswara 2026/2027 (rasio 4:3, unggah via /admin/identitas)"
                     variant="photo"
                     surface="light"
-                    aspectClass="h-full min-h-[280px] lg:min-h-[420px]"
+                    aspectClass="h-full min-h-[280px] lg:min-h-[460px]"
                     className="border-0"
                   />
                 )}
@@ -368,7 +367,7 @@ export function HomeHero({ heroFotoUrl = null }: HomeHeroProps) {
             </figure>
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

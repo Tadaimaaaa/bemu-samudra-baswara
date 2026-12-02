@@ -198,35 +198,10 @@
   transform: scaleX(1);
 }
 
-/* Pita teks kinetik (pure transform, jeda saat hover) */
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 34s linear infinite;
-}
-
-.marquee-wrap:hover .marquee-track,
-.marquee-wrap:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
 /* Menghormati prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .marquee-track {
-    animation: none;
   }
 
   *,

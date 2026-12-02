@@ -12,13 +12,6 @@ import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MARQUEE_ITEMS = [
-  "Gelombang Samudra · Kekuatan & Persatuan",
-  "Pilar Tegak · Keteguhan & Teknologi",
-  "Cahaya Keemasan · Harapan & Dampak",
-  "Lengkungan Keemasan · Kesatuan Cita-Cita",
-] as const;
-
 export function HomeHero() {
   const heroRef = useRef<HTMLElement>(null);
   const arcRef = useRef<SVGSVGElement>(null);
@@ -287,7 +280,7 @@ export function HomeHero() {
     <section
       ref={heroRef}
       data-surface="light"
-      className="bg-paper text-ink relative flex min-h-[88svh] flex-col justify-between overflow-hidden pt-20 md:pt-24"
+      className="bg-paper text-ink border-line relative flex min-h-[84svh] flex-col justify-between overflow-hidden border-b pt-20 pb-8 md:pt-24 md:pb-12"
     >
       {/* Lapisan grafis latar lembut di atas putih bersih (2 motif: busur + ombak tipis) */}
       <svg
@@ -389,29 +382,6 @@ export function HomeHero() {
           </div>
         </div>
       </Container>
-
-      {/* Pita teks kinetik */}
-      <div
-        data-surface="dark"
-        aria-label="Nilai Kabinet Samudra Baswara"
-        className="marquee-wrap bg-navy-950 text-paper border-line-dark relative w-full overflow-hidden border-y py-3"
-      >
-        <div className="marquee-track items-center gap-8 font-mono text-xs tracking-[0.14em] uppercase">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <span key={`${item}-${idx}`} className="inline-flex shrink-0 items-center gap-8">
-              <span>{item}</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 12 12"
-                className="text-gold-500 h-2.5 w-2.5 shrink-0"
-                fill="currentColor"
-              >
-                <path d="M6 0L7.4 4.6L12 6L7.4 7.4L6 12L4.6 7.4L0 6L4.6 4.6Z" />
-              </svg>
-            </span>
-          ))}
-        </div>
-      </div>
     </section>
   );
 }

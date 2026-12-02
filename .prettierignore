@@ -1,0 +1,13 @@
+.next/
+node_modules/
+out/
+build/
+package-lock.json
+00-README.md
+01-PROJECT-BRIEF.md
+02-DESIGN-SYSTEM.md
+03-MOTION-SPEC.md
+04-TECH-STACK.md
+05-CONTENT-AND-PAGES.md
+06-GUARDRAILS.md
+07-MASTER-PROMPT.md

@@ -6,6 +6,11 @@ export interface SocialLink {
   readonly url: string;
 }
 
+export interface DeveloperCredit {
+  readonly name: string;
+  readonly url: string;
+}
+
 export interface SiteConfig {
   readonly organizationName: string;
   readonly shortName: string;
@@ -20,6 +25,7 @@ export interface SiteConfig {
   readonly secretariatAddress: string;
   readonly domain: string;
   readonly socials: readonly SocialLink[];
+  readonly developer: DeveloperCredit;
 }
 
 export const siteConfig: SiteConfig = siteJson;

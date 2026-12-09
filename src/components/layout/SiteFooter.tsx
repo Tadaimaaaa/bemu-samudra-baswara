@@ -126,10 +126,18 @@ export function SiteFooter() {
         </div>
 
         <div className="border-line text-ink-muted mt-6 flex flex-col gap-2 border-t pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; 2026 BEMU UPI &ldquo;YPTK&rdquo; Padang. All Rights Reserved.</p>
           <p>
-            {siteConfig.organizationName} · {siteConfig.cabinetName} ({siteConfig.period})
+            Developed by{" "}
+            <a
+              href={siteConfig.developer.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-navy-950 hover:text-navy-700 font-semibold underline underline-offset-4 transition-colors"
+            >
+              {siteConfig.developer.name}
+            </a>
           </p>
-          <p className="font-mono">Kampus {siteConfig.campus}</p>
         </div>
       </Container>
     </footer>

@@ -15,49 +15,51 @@ export function SiteFooter() {
     <footer data-surface="light" className="bg-paper-2 text-ink relative">
       <FooterTopWave />
 
-      <Container className="pt-14 pb-10 md:pt-16 md:pb-12">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+      <Container className="py-8 md:py-9">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Blok identitas & aspirasi */}
-          <div className="space-y-5 lg:col-span-5">
-            <div className="flex items-start gap-4">
-              <CabinetLogoSlot variant="full-color" className="h-12 w-12 shrink-0" />
+          <div className="space-y-3 lg:col-span-4">
+            <div className="flex items-center gap-3">
+              <CabinetLogoSlot variant="full-color" className="h-10 w-10 shrink-0" />
               <div>
-                <p className="text-navy-700 font-mono text-xs tracking-[0.12em] uppercase">
+                <p className="text-navy-700 font-mono text-[11px] tracking-[0.12em] uppercase">
                   {siteConfig.organizationName} · {siteConfig.period}
                 </p>
-                <h2 className="text-h3 text-navy-950 mt-1 font-bold">{siteConfig.cabinetName}</h2>
+                <h2 className="font-display text-navy-950 text-lg font-bold">
+                  {siteConfig.cabinetName}
+                </h2>
               </div>
             </div>
 
-            <p className="text-body measure text-ink-muted">&ldquo;{siteConfig.tagline}&rdquo;</p>
+            <p className="text-ink-muted text-sm leading-snug">
+              &ldquo;{siteConfig.tagline}&rdquo;
+            </p>
 
-            <div className="border-navy-800 border-l-2 pl-4">
-              <p className="text-ink-muted text-xs leading-relaxed">
-                Kanal aspirasi resmi mahasiswa diteruskan dan ditindaklanjuti oleh{" "}
-                <strong className="text-navy-950 font-semibold">
-                  {siteConfig.aspirationHandler}
-                </strong>
-                .
-              </p>
-            </div>
+            <p className="border-navy-800 text-ink-muted border-l-2 pl-3 text-xs leading-snug">
+              Kanal aspirasi resmi mahasiswa diteruskan dan ditindaklanjuti oleh{" "}
+              <strong className="text-navy-950 font-semibold">
+                {siteConfig.aspirationHandler}
+              </strong>
+              .
+            </p>
 
-            <div className="pt-1">
-              <Button href="/aspirasi" variant="primary">
+            <div className="pt-0.5">
+              <Button href="/aspirasi" variant="primary" className="min-h-[38px] px-4 py-2 text-xs">
                 Sampaikan Aspirasi
               </Button>
             </div>
           </div>
 
           {/* Navigasi situs */}
-          <div className="grid grid-cols-2 gap-8 sm:gap-10 lg:col-span-4">
-            <div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-12 lg:col-span-5">
+            <div className="sm:col-span-7">
               <p className="text-label text-navy-800 font-semibold">Halaman</p>
-              <ul className="mt-4 space-y-0.5">
+              <ul className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1">
                 {primaryNavItems.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-ink-muted hover:text-navy-950 inline-flex min-h-[44px] items-center text-sm transition-colors"
+                      className="text-ink-muted hover:text-navy-950 inline-flex py-1 text-sm transition-colors"
                     >
                       {item.label}
                     </Link>
@@ -66,14 +68,14 @@ export function SiteFooter() {
               </ul>
             </div>
 
-            <div>
+            <div className="sm:col-span-5">
               <p className="text-label text-navy-800 font-semibold">Pintasan</p>
-              <ul className="mt-4 space-y-0.5">
+              <ul className="mt-2.5 space-y-1">
                 {footerSecondaryNavItems.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-ink-muted hover:text-navy-950 inline-flex min-h-[44px] items-center text-sm transition-colors"
+                      className="text-ink-muted hover:text-navy-950 inline-flex py-1 text-sm transition-colors"
                     >
                       {item.label}
                     </Link>
@@ -84,9 +86,9 @@ export function SiteFooter() {
           </div>
 
           {/* Kanal resmi & kontak */}
-          <div className="space-y-5 lg:col-span-3">
+          <div className="space-y-2.5 lg:col-span-3">
             <p className="text-label text-navy-800 font-semibold">Kanal &amp; Kontak</p>
-            <div className="space-y-4">
+            <div className="space-y-2.5">
               {instagram && (
                 <div>
                   <p className="text-ink-muted font-mono text-[11px] uppercase">Instagram</p>
@@ -94,24 +96,24 @@ export function SiteFooter() {
                     href={instagram.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-navy-950 hover:text-navy-700 mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                    className="text-navy-950 hover:text-navy-700 mt-0.5 inline-flex items-center gap-1 py-0.5 text-sm font-semibold underline underline-offset-4"
                   >
                     <span>{instagram.handle}</span>
-                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   </a>
                 </div>
               )}
 
               <div>
                 <p className="text-ink-muted font-mono text-[11px] uppercase">Email Resmi</p>
-                <div className="mt-1.5">
+                <div className="mt-0.5">
                   <Placeholder text={siteConfig.email} variant="inline" surface="light" />
                 </div>
               </div>
 
               <div>
                 <p className="text-ink-muted font-mono text-[11px] uppercase">Sekretariat</p>
-                <div className="mt-1.5">
+                <div className="mt-0.5">
                   <Placeholder
                     text={siteConfig.secretariatAddress}
                     variant="inline"
@@ -123,7 +125,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="border-line text-ink-muted mt-10 flex flex-col gap-3 border-t pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-line text-ink-muted mt-6 flex flex-col gap-2 border-t pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
             {siteConfig.organizationName} · {siteConfig.cabinetName} ({siteConfig.period})
           </p>

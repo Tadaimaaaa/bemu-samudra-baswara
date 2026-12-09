@@ -20,6 +20,14 @@ interface SertifikatLookupRow {
   kegiatan_tanggal: string;
   kegiatan_penyelenggara: string;
   kegiatan_kode_nomor: string | null;
+  template_url?: string | null;
+  nama_posisi_y?: number | null;
+  nama_warna?: string | null;
+  nama_ukuran?: number | null;
+  tampilkan_nomor?: boolean | null;
+  nomor_posisi_y?: number | null;
+  tampilkan_peran?: boolean | null;
+  peran_posisi_y?: number | null;
 }
 
 export async function POST(request: NextRequest) {
@@ -84,7 +92,7 @@ export async function POST(request: NextRequest) {
 
     const { data: kegiatan, error: kegiatanError } = await serviceClient
       .from("sertifikat_kegiatan")
-      .select("id, nama, tema, tanggal, penyelenggara, kode_nomor, aktif")
+      .select("*")
       .eq("id", kegiatan_id)
       .maybeSingle();
 
@@ -147,6 +155,14 @@ export async function POST(request: NextRequest) {
       kegiatan_tanggal: String(kegiatan.tanggal),
       kegiatan_penyelenggara: String(kegiatan.penyelenggara),
       kegiatan_kode_nomor: kegiatan.kode_nomor ? String(kegiatan.kode_nomor) : null,
+      template_url: kegiatan.template_url ? String(kegiatan.template_url) : null,
+      nama_posisi_y: kegiatan.nama_posisi_y != null ? Number(kegiatan.nama_posisi_y) : 47,
+      nama_warna: kegiatan.nama_warna ? String(kegiatan.nama_warna) : "#081b30",
+      nama_ukuran: kegiatan.nama_ukuran != null ? Number(kegiatan.nama_ukuran) : 46,
+      tampilkan_nomor: Boolean(kegiatan.tampilkan_nomor ?? false),
+      nomor_posisi_y: kegiatan.nomor_posisi_y != null ? Number(kegiatan.nomor_posisi_y) : 33,
+      tampilkan_peran: Boolean(kegiatan.tampilkan_peran ?? false),
+      peran_posisi_y: kegiatan.peran_posisi_y != null ? Number(kegiatan.peran_posisi_y) : 56,
     }));
   }
 
@@ -200,6 +216,14 @@ export async function POST(request: NextRequest) {
     kegiatan_tema: match.kegiatan_tema,
     kegiatan_tanggal: match.kegiatan_tanggal,
     kegiatan_penyelenggara: match.kegiatan_penyelenggara,
+    template_url: match.template_url ? String(match.template_url) : null,
+    nama_posisi_y: Number(match.nama_posisi_y ?? 47),
+    nama_warna: match.nama_warna ? String(match.nama_warna) : "#081b30",
+    nama_ukuran: Number(match.nama_ukuran ?? 46),
+    tampilkan_nomor: Boolean(match.tampilkan_nomor ?? false),
+    nomor_posisi_y: Number(match.nomor_posisi_y ?? 33),
+    tampilkan_peran: Boolean(match.tampilkan_peran ?? false),
+    peran_posisi_y: Number(match.peran_posisi_y ?? 56),
   };
 
   return NextResponse.json({

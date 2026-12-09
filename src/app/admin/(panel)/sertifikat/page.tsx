@@ -10,6 +10,7 @@ import { formatTanggalIndonesia } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminEditableRow } from "@/components/admin/AdminEditableRow";
+import { SertifikatTemplateUploader } from "@/components/admin/SertifikatTemplateUploader";
 import {
   bulkImportSertifikatPenerimaAction,
   createSertifikatKegiatanAction,
@@ -195,6 +196,8 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
                 <span>Buka pencetakan untuk mahasiswa di halaman publik</span>
               </label>
             </div>
+
+            <SertifikatTemplateUploader idPrefix="create-keg" />
           </div>
         </ActionForm>
       </section>
@@ -237,6 +240,15 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
                         <span className="text-navy-800 font-semibold">
                           {counts.layak}/{counts.total} peserta layak
                         </span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 font-medium ${
+                            keg.template_url
+                              ? "border-navy-800/30 bg-paper-2 text-navy-950"
+                              : "border-line bg-paper text-ink-muted"
+                          }`}
+                        >
+                          {keg.template_url ? "Desain Kustom" : "Desain Bawaan"}
+                        </span>
                       </div>
 
                       <p className="font-display text-navy-950 text-lg font-bold">{keg.nama}</p>
@@ -259,6 +271,7 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
 
                       <form action={deleteSertifikatKegiatanAction}>
                         <input type="hidden" name="id" value={keg.id} />
+                        <input type="hidden" name="template_url" value={keg.template_url ?? ""} />
                         <button
                           type="submit"
                           className="border-line text-navy-800 hover:border-navy-950 hover:bg-navy-950 hover:text-paper inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors"
@@ -275,6 +288,11 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
                       submitLabel="Simpan Perubahan"
                     >
                       <input type="hidden" name="id" value={keg.id} />
+                      <input
+                        type="hidden"
+                        name="existing_template_url"
+                        value={keg.template_url ?? ""}
+                      />
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                           <label
@@ -370,6 +388,18 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
                             <span>Buka pencetakan untuk publik</span>
                           </label>
                         </div>
+
+                        <SertifikatTemplateUploader
+                          idPrefix={`edit-keg-${keg.id}`}
+                          initialTemplateUrl={keg.template_url}
+                          initialNamaPosisiY={keg.nama_posisi_y}
+                          initialNamaWarna={keg.nama_warna}
+                          initialNamaUkuran={keg.nama_ukuran}
+                          initialTampilkanNomor={keg.tampilkan_nomor}
+                          initialNomorPosisiY={keg.nomor_posisi_y}
+                          initialTampilkanPeran={keg.tampilkan_peran}
+                          initialPeranPosisiY={keg.peran_posisi_y}
+                        />
                       </div>
                     </ActionForm>
                   }

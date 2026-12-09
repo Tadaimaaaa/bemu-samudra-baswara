@@ -328,6 +328,9 @@ html[data-splash-pending="1"] [data-splash-overlay] {
     width: 100vw;
     height: 100vh;
     margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

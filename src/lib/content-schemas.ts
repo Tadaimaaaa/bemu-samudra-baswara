@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const hexColorRegex = /^#[0-9a-fA-F]{6}$/;
 
 const optionalTrimmedString = z
   .string()
@@ -125,6 +126,14 @@ export const sertifikatKegiatanSchema = z.object({
   penyelenggara: z.string().trim().min(1),
   kode_nomor: optionalTrimmedString,
   aktif: z.boolean().default(true),
+  template_url: optionalUrlOrPath,
+  nama_posisi_y: z.coerce.number().min(5).max(95).default(47),
+  nama_warna: z.string().trim().regex(hexColorRegex).catch("#081b30").default("#081b30"),
+  nama_ukuran: z.coerce.number().int().min(18).max(120).default(46),
+  tampilkan_nomor: z.boolean().default(false),
+  nomor_posisi_y: z.coerce.number().min(5).max(95).default(33),
+  tampilkan_peran: z.boolean().default(false),
+  peran_posisi_y: z.coerce.number().min(5).max(95).default(56),
 });
 
 export const sertifikatPenerimaSchema = z.object({
@@ -250,6 +259,13 @@ export const sertifikatKegiatanInputSchema = z.object({
     .default('BEMU REMA UPI "YPTK" Padang'),
   kode_nomor: optionalTrimmedString,
   aktif: z.boolean().default(true),
+  nama_posisi_y: z.coerce.number().min(5).max(95).default(47),
+  nama_warna: z.string().trim().regex(hexColorRegex).catch("#081b30").default("#081b30"),
+  nama_ukuran: z.coerce.number().int().min(18).max(120).default(46),
+  tampilkan_nomor: z.boolean().default(false),
+  nomor_posisi_y: z.coerce.number().min(5).max(95).default(33),
+  tampilkan_peran: z.boolean().default(false),
+  peran_posisi_y: z.coerce.number().min(5).max(95).default(56),
 });
 
 export const sertifikatPenerimaInputSchema = z.object({
@@ -278,6 +294,14 @@ export interface SertifikatVerifiedData {
   readonly kegiatan_tema: string | null;
   readonly kegiatan_tanggal: string;
   readonly kegiatan_penyelenggara: string;
+  readonly template_url: string | null;
+  readonly nama_posisi_y: number;
+  readonly nama_warna: string;
+  readonly nama_ukuran: number;
+  readonly tampilkan_nomor: boolean;
+  readonly nomor_posisi_y: number;
+  readonly tampilkan_peran: boolean;
+  readonly peran_posisi_y: number;
 }
 
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;

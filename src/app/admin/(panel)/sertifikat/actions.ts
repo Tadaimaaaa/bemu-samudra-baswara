@@ -2,7 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdminUser } from "@/lib/admin-auth";
-import type { ActionState } from "@/lib/admin-upload";
+import {
+  getOptionalFile,
+  IMAGE_MIME_TYPES,
+  removeStorageFileIfOwned,
+  uploadStorageFile,
+  type ActionState,
+} from "@/lib/admin-upload";
 import {
   normalizeNamaSertifikat,
   sertifikatKegiatanInputSchema,
@@ -40,6 +46,13 @@ export async function createSertifikatKegiatanAction(
     penyelenggara: formData.get("penyelenggara") || 'BEMU REMA UPI "YPTK" Padang',
     kode_nomor: formData.get("kode_nomor"),
     aktif: formData.get("aktif") === "on",
+    nama_posisi_y: formData.get("nama_posisi_y") || 47,
+    nama_warna: formData.get("nama_warna") || "#081b30",
+    nama_ukuran: formData.get("nama_ukuran") || 46,
+    tampilkan_nomor: formData.get("tampilkan_nomor") === "on",
+    nomor_posisi_y: formData.get("nomor_posisi_y") || 33,
+    tampilkan_peran: formData.get("tampilkan_peran") === "on",
+    peran_posisi_y: formData.get("peran_posisi_y") || 56,
   });
 
   if (!parsed.success) {
@@ -49,6 +62,27 @@ export async function createSertifikatKegiatanAction(
     };
   }
 
+  let templateUrl: string | null = null;
+  const templateFile = getOptionalFile(formData, "template");
+  if (templateFile) {
+    try {
+      const uploaded = await uploadStorageFile(supabase, {
+        bucket: "media",
+        folder: "sertifikat-template",
+        file: templateFile,
+        maxBytes: 10 * 1024 * 1024,
+        allowedTypes: IMAGE_MIME_TYPES,
+        label: "Desain template sertifikat",
+      });
+      templateUrl = uploaded.url;
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : "Gagal mengunggah desain sertifikat.",
+      };
+    }
+  }
+
   const { error } = await supabase.from("sertifikat_kegiatan").insert({
     nama: parsed.data.nama,
     tema: parsed.data.tema,
@@ -56,10 +90,21 @@ export async function createSertifikatKegiatanAction(
     penyelenggara: parsed.data.penyelenggara,
     kode_nomor: parsed.data.kode_nomor,
     aktif: parsed.data.aktif,
+    template_url: templateUrl,
+    nama_posisi_y: parsed.data.nama_posisi_y,
+    nama_warna: parsed.data.nama_warna,
+    nama_ukuran: parsed.data.nama_ukuran,
+    tampilkan_nomor: parsed.data.tampilkan_nomor,
+    nomor_posisi_y: parsed.data.nomor_posisi_y,
+    tampilkan_peran: parsed.data.tampilkan_peran,
+    peran_posisi_y: parsed.data.peran_posisi_y,
   });
 
   if (error) {
-    return { ok: false, message: `Gagal menyimpan kegiatan: ${error.message}` };
+    const hint = error.message.includes("template_url")
+      ? " Jalankan migrasi supabase/migrations/007_sertifikat_template.sql di Supabase SQL Editor."
+      : "";
+    return { ok: false, message: `Gagal menyimpan kegiatan: ${error.message}.${hint}` };
   }
 
   revalidateSertifikatPaths();
@@ -88,6 +133,13 @@ export async function updateSertifikatKegiatanAction(
     penyelenggara: formData.get("penyelenggara") || 'BEMU REMA UPI "YPTK" Padang',
     kode_nomor: formData.get("kode_nomor"),
     aktif: formData.get("aktif") === "on",
+    nama_posisi_y: formData.get("nama_posisi_y") || 47,
+    nama_warna: formData.get("nama_warna") || "#081b30",
+    nama_ukuran: formData.get("nama_ukuran") || 46,
+    tampilkan_nomor: formData.get("tampilkan_nomor") === "on",
+    nomor_posisi_y: formData.get("nomor_posisi_y") || 33,
+    tampilkan_peran: formData.get("tampilkan_peran") === "on",
+    peran_posisi_y: formData.get("peran_posisi_y") || 56,
   });
 
   if (!parsed.success) {
@@ -95,6 +147,33 @@ export async function updateSertifikatKegiatanAction(
       ok: false,
       message: parsed.error.issues[0]?.message ?? "Data kegiatan sertifikat tidak valid.",
     };
+  }
+
+  const existingTemplateUrl = String(formData.get("existing_template_url") ?? "").trim() || null;
+  const clearTemplate = formData.get("hapus_template") === "on";
+  const newTemplateFile = getOptionalFile(formData, "template");
+
+  let nextTemplateUrl: string | null = clearTemplate ? null : existingTemplateUrl;
+  let uploadedNewUrl: string | null = null;
+
+  if (newTemplateFile) {
+    try {
+      const uploaded = await uploadStorageFile(supabase, {
+        bucket: "media",
+        folder: "sertifikat-template",
+        file: newTemplateFile,
+        maxBytes: 10 * 1024 * 1024,
+        allowedTypes: IMAGE_MIME_TYPES,
+        label: "Desain template sertifikat",
+      });
+      nextTemplateUrl = uploaded.url;
+      uploadedNewUrl = uploaded.url;
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : "Gagal mengunggah desain sertifikat.",
+      };
+    }
   }
 
   const { error } = await supabase
@@ -106,11 +185,29 @@ export async function updateSertifikatKegiatanAction(
       penyelenggara: parsed.data.penyelenggara,
       kode_nomor: parsed.data.kode_nomor,
       aktif: parsed.data.aktif,
+      template_url: nextTemplateUrl,
+      nama_posisi_y: parsed.data.nama_posisi_y,
+      nama_warna: parsed.data.nama_warna,
+      nama_ukuran: parsed.data.nama_ukuran,
+      tampilkan_nomor: parsed.data.tampilkan_nomor,
+      nomor_posisi_y: parsed.data.nomor_posisi_y,
+      tampilkan_peran: parsed.data.tampilkan_peran,
+      peran_posisi_y: parsed.data.peran_posisi_y,
     })
     .eq("id", id);
 
   if (error) {
-    return { ok: false, message: `Gagal memperbarui kegiatan: ${error.message}` };
+    if (uploadedNewUrl) {
+      await removeStorageFileIfOwned(supabase, "media", uploadedNewUrl);
+    }
+    const hint = error.message.includes("template_url")
+      ? " Jalankan migrasi supabase/migrations/007_sertifikat_template.sql di Supabase SQL Editor."
+      : "";
+    return { ok: false, message: `Gagal memperbarui kegiatan: ${error.message}.${hint}` };
+  }
+
+  if (existingTemplateUrl && existingTemplateUrl !== nextTemplateUrl) {
+    await removeStorageFileIfOwned(supabase, "media", existingTemplateUrl);
   }
 
   revalidateSertifikatPaths();
@@ -121,9 +218,13 @@ export async function deleteSertifikatKegiatanAction(formData: FormData): Promis
   await requireAdminUser();
   const supabase = await createSupabaseServerClient();
   const id = String(formData.get("id") ?? "").trim();
+  const templateUrl = String(formData.get("template_url") ?? "").trim();
   if (!supabase || !id) return;
 
   await supabase.from("sertifikat_kegiatan").delete().eq("id", id);
+  if (templateUrl) {
+    await removeStorageFileIfOwned(supabase, "media", templateUrl);
+  }
   revalidateSertifikatPaths();
 }
 

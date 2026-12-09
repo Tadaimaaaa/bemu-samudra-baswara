@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin } from "lucide-react";
+import { Mail } from "lucide-react";
 import { footerSecondaryNavItems, primaryNavItems } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
@@ -15,6 +15,7 @@ export async function SiteFooter() {
   const { data: settings } = await getSiteSettings();
   const instagram = siteConfig.socials[0];
   const email = settings?.email_resmi ?? null;
+  const address = settings?.alamat_sekretariat ?? `Kampus ${siteConfig.campus}`;
   const mapsUrl = settings?.maps_url ?? null;
 
   return (
@@ -140,29 +141,20 @@ export async function SiteFooter() {
                   <Mail className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               )}
-
-              {mapsUrl ? (
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Lokasi Sekretariat di Peta"
-                  title="Lokasi Sekretariat di Peta"
-                  className={ICON_BTN_CLASS}
-                >
-                  <MapPin className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                </a>
-              ) : (
-                <Link
-                  href="/kontak"
-                  aria-label="Lokasi Sekretariat"
-                  title="Lokasi Sekretariat"
-                  className={ICON_BTN_CLASS}
-                >
-                  <MapPin className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              )}
             </div>
+
+            {mapsUrl ? (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink-muted hover:text-navy-950 mt-3 block text-xs leading-relaxed transition-colors hover:underline"
+              >
+                {address}
+              </a>
+            ) : (
+              <p className="text-ink-muted mt-3 text-xs leading-relaxed">{address}</p>
+            )}
           </div>
         </div>
 

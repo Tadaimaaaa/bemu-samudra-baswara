@@ -1,15 +1,21 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { footerSecondaryNavItems, primaryNavItems } from "@/lib/navigation";
+import { getSiteSettings } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { Placeholder } from "@/components/ui/Placeholder";
 import { CabinetLogoSlot } from "@/components/logo/CabinetLogoSlot";
 import { FooterTopWave } from "@/components/layout/FooterTopWave";
 
-export function SiteFooter() {
+const ICON_BTN_CLASS =
+  "border-line bg-paper text-navy-950 hover:border-navy-950 hover:bg-navy-950 hover:text-gold-400 inline-flex h-11 w-11 items-center justify-center rounded-xl border transition-colors";
+
+export async function SiteFooter() {
+  const { data: settings } = await getSiteSettings();
   const instagram = siteConfig.socials[0];
+  const email = settings?.email_resmi ?? null;
+  const mapsUrl = settings?.maps_url ?? null;
 
   return (
     <footer data-surface="light" className="bg-paper-2 text-ink relative">
@@ -86,41 +92,76 @@ export function SiteFooter() {
           </div>
 
           {/* Kanal resmi & kontak */}
-          <div className="space-y-2.5 lg:col-span-3">
+          <div className="lg:col-span-3">
             <p className="text-label text-navy-800 font-semibold">Kanal &amp; Kontak</p>
-            <div className="space-y-2.5">
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
               {instagram && (
-                <div>
-                  <p className="text-ink-muted font-mono text-[11px] uppercase">Instagram</p>
-                  <a
-                    href={instagram.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-navy-950 hover:text-navy-700 mt-0.5 inline-flex items-center gap-1 py-0.5 text-sm font-semibold underline underline-offset-4"
+                <a
+                  href={instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Instagram ${instagram.handle}`}
+                  title={`Instagram ${instagram.handle}`}
+                  className={ICON_BTN_CLASS}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5"
+                    aria-hidden="true"
                   >
-                    <span>{instagram.handle}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  </a>
-                </div>
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </a>
               )}
 
-              <div>
-                <p className="text-ink-muted font-mono text-[11px] uppercase">Email Resmi</p>
-                <div className="mt-0.5">
-                  <Placeholder text={siteConfig.email} variant="inline" surface="light" />
-                </div>
-              </div>
+              {email ? (
+                <a
+                  href={`mailto:${email}`}
+                  aria-label={`Email ${email}`}
+                  title={`Email ${email}`}
+                  className={ICON_BTN_CLASS}
+                >
+                  <Mail className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  href="/kontak"
+                  aria-label="Email & Kontak Resmi"
+                  title="Email & Kontak Resmi"
+                  className={ICON_BTN_CLASS}
+                >
+                  <Mail className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              )}
 
-              <div>
-                <p className="text-ink-muted font-mono text-[11px] uppercase">Sekretariat</p>
-                <div className="mt-0.5">
-                  <Placeholder
-                    text={siteConfig.secretariatAddress}
-                    variant="inline"
-                    surface="light"
-                  />
-                </div>
-              </div>
+              {mapsUrl ? (
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Lokasi Sekretariat di Peta"
+                  title="Lokasi Sekretariat di Peta"
+                  className={ICON_BTN_CLASS}
+                >
+                  <MapPin className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  href="/kontak"
+                  aria-label="Lokasi Sekretariat"
+                  title="Lokasi Sekretariat"
+                  className={ICON_BTN_CLASS}
+                >
+                  <MapPin className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </div>
         </div>

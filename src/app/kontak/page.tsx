@@ -18,7 +18,7 @@ export default async function KontakPage() {
   const { data: settings } = await getSiteSettings();
   const instagram = siteConfig.socials[0];
   const email = settings?.email_resmi ?? null;
-  const address = settings?.alamat_sekretariat ?? null;
+  const address = settings?.alamat_sekretariat ?? siteConfig.secretariatAddress;
   const mapsUrl = settings?.maps_url ?? null;
   const hours = settings?.jam_layanan ?? null;
 

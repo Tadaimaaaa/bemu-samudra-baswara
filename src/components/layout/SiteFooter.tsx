@@ -15,7 +15,7 @@ export async function SiteFooter() {
   const { data: settings } = await getSiteSettings();
   const instagram = siteConfig.socials[0];
   const email = settings?.email_resmi ?? null;
-  const address = settings?.alamat_sekretariat ?? `Kampus ${siteConfig.campus}`;
+  const address = settings?.alamat_sekretariat ?? siteConfig.secretariatAddress;
   const mapsUrl = settings?.maps_url ?? null;
 
   return (

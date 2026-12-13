@@ -237,53 +237,38 @@ export function DokumenHub({ docs, kementerianLogos, sertifikatKegiatan }: Dokum
 
         <section data-surface="light" className="bg-paper text-ink section-space">
           <Container>
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <p className="text-label text-navy-800 font-semibold">
-                  Langkah 1 · Pilih Jenis Berkas
-                </p>
-                <h2 className="text-h2 font-display text-navy-950 font-bold">
-                  Mau lihat atau unduh apa hari ini?
-                </h2>
-                <p className="text-body text-ink-muted max-w-2xl text-sm sm:text-base">
-                  Pilih salah satu kategori di bawah ini untuk melihat pratinjau maupun mengunduh
-                  berkas resmi BEMU REMA UPI &ldquo;YPTK&rdquo; Padang.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                {categories.map((cat) => {
-                  const Icon = cat.icon;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => selectCategory(cat.id)}
-                      className="group border-line bg-paper-2/60 hover:border-navy-950 hover:bg-paper flex cursor-pointer flex-col justify-between rounded-2xl border p-6 text-left transition-all hover:shadow-sm"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="border-line bg-paper text-navy-950 group-hover:bg-navy-950 group-hover:text-paper flex h-12 w-12 items-center justify-center rounded-xl border transition-colors">
-                            <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                          </span>
-                          <span className="border-line bg-paper text-navy-800 rounded-full border px-3 py-1 text-xs font-semibold">
-                            {cat.count}
-                          </span>
-                        </div>
-
-                        <h3 className="font-display text-navy-950 mt-5 text-2xl font-bold">
-                          {cat.title}
-                        </h3>
-                        <p className="text-ink-muted mt-2 text-sm leading-relaxed">{cat.desc}</p>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {categories.map((cat) => {
+                const Icon = cat.icon;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => selectCategory(cat.id)}
+                    className="group border-line bg-paper-2/60 hover:border-navy-950 hover:bg-paper flex cursor-pointer flex-col justify-between rounded-2xl border p-6 text-left transition-all hover:shadow-sm"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="border-line bg-paper text-navy-950 group-hover:bg-navy-950 group-hover:text-paper flex h-12 w-12 items-center justify-center rounded-xl border transition-colors">
+                          <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className="border-line bg-paper text-navy-800 rounded-full border px-3 py-1 text-xs font-semibold">
+                          {cat.count}
+                        </span>
                       </div>
 
-                      <p className="text-navy-950 mt-6 inline-flex items-center text-xs font-semibold tracking-wider uppercase">
-                        Lihat &amp; Unduh {cat.title} →
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+                      <h3 className="font-display text-navy-950 mt-5 text-2xl font-bold">
+                        {cat.title}
+                      </h3>
+                      <p className="text-ink-muted mt-2 text-sm leading-relaxed">{cat.desc}</p>
+                    </div>
+
+                    <p className="text-navy-950 mt-6 inline-flex items-center text-xs font-semibold tracking-wider uppercase">
+                      Lihat &amp; Unduh {cat.title} →
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </Container>
         </section>

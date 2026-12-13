@@ -13,7 +13,6 @@ export interface KementerianGroup {
 interface StrukturKementerianBrowserProps {
   groups: readonly KementerianGroup[];
   structureTerm: string;
-  sectionIndexLabel?: string;
 }
 
 function getInitials(nama: string): string {
@@ -34,7 +33,6 @@ function isLeadRole(jabatan: string): boolean {
 export function StrukturKementerianBrowser({
   groups,
   structureTerm,
-  sectionIndexLabel = "02",
 }: StrukturKementerianBrowserProps) {
   const [activeName, setActiveName] = useState<string>(groups[0]?.nama ?? "");
 
@@ -47,12 +45,7 @@ export function StrukturKementerianBrowser({
   return (
     <div className="space-y-6">
       <div className="border-line flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-label text-ink-muted">
-            {sectionIndexLabel} / {structureTerm}
-          </p>
-          <h2 className="text-h2 text-navy-950 mt-1 font-bold">Jajaran {structureTerm}</h2>
-        </div>
+        <h2 className="text-h2 text-navy-950 font-bold">Jajaran {structureTerm}</h2>
         <p className="text-ink-muted text-xs">
           {groups.length} {structureTerm} terdaftar
         </p>

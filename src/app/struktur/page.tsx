@@ -136,12 +136,7 @@ export default async function StrukturPage() {
               {pimpinan.length > 0 && (
                 <div className="space-y-6">
                   <div className="border-line flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <p className="text-label text-ink-muted">01 / Pimpinan Kabinet</p>
-                      <h2 className="text-h2 text-navy-950 mt-1 font-bold">
-                        Pimpinan &amp; Sekretariat
-                      </h2>
-                    </div>
+                    <h2 className="text-h2 text-navy-950 font-bold">Pimpinan &amp; Sekretariat</h2>
                     <p className="text-ink-muted font-mono text-xs md:hidden">Geser ke samping →</p>
                   </div>
 
@@ -153,11 +148,10 @@ export default async function StrukturPage() {
                 </div>
               )}
 
-              {/* Direktori Per Kementerian (Sidebar Kiri + Kartu Bulat) */}
+              {/* Direktori Per Kementerian (Sidebar Kiri + Kartu Foto 3:4) */}
               <StrukturKementerianBrowser
                 groups={kementerianGroups}
                 structureTerm={siteConfig.structureTerm}
-                sectionIndexLabel={pimpinan.length > 0 ? "02" : "01"}
               />
             </>
           )}

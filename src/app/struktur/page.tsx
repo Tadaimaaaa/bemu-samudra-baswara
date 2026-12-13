@@ -18,14 +18,25 @@ export const metadata: Metadata = {
   description: `Jajaran pimpinan dan ${siteConfig.structureTerm} ${siteConfig.cabinetName} periode ${siteConfig.period}.`,
 };
 
+function normalizeKementerianKey(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\bkementrian\b/g, "kementerian")
+    .replace(/\bnegri\b/g, "negeri");
+}
+
 function findMatchingLogoUrl(
   kementerianName: string,
   logos: readonly KementerianLogo[]
 ): string | null {
-  const target = kementerianName.trim().toLowerCase();
+  const target = normalizeKementerianKey(kementerianName);
   const matched = logos.find((logo) => {
-    const namaMatch = logo.nama.trim().toLowerCase() === target;
-    const singkatanMatch = logo.singkatan ? logo.singkatan.trim().toLowerCase() === target : false;
+    const namaMatch = normalizeKementerianKey(logo.nama) === target;
+    const singkatanMatch = logo.singkatan
+      ? normalizeKementerianKey(logo.singkatan) === target
+      : false;
     return namaMatch || singkatanMatch;
   });
   return matched?.logo_url ?? null;

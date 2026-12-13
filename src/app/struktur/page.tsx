@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { siteConfig } from "@/lib/site";
-import { getPengurusList } from "@/lib/content";
-import type { Pengurus } from "@/lib/content-schemas";
+import { getKementerianLogoList, getPengurusList } from "@/lib/content";
+import type { KementerianLogo, Pengurus } from "@/lib/content-schemas";
 import { Container } from "@/components/ui/Container";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { PageHeaderBand } from "@/components/sections/PageHeaderBand";
+import {
+  StrukturKementerianBrowser,
+  type KementerianGroup,
+} from "@/components/sections/StrukturKementerianBrowser";
 
 export const revalidate = 60;
 
@@ -13,6 +17,19 @@ export const metadata: Metadata = {
   title: "Struktur Kabinet",
   description: `Jajaran pimpinan dan ${siteConfig.structureTerm} ${siteConfig.cabinetName} periode ${siteConfig.period}.`,
 };
+
+function findMatchingLogoUrl(
+  kementerianName: string,
+  logos: readonly KementerianLogo[]
+): string | null {
+  const target = kementerianName.trim().toLowerCase();
+  const matched = logos.find((logo) => {
+    const namaMatch = logo.nama.trim().toLowerCase() === target;
+    const singkatanMatch = logo.singkatan ? logo.singkatan.trim().toLowerCase() === target : false;
+    return namaMatch || singkatanMatch;
+  });
+  return matched?.logo_url ?? null;
+}
 
 function PengurusCard({ person }: { person: Pengurus }) {
   return (
@@ -53,7 +70,10 @@ function PengurusCard({ person }: { person: Pengurus }) {
 }
 
 export default async function StrukturPage() {
-  const { data: list } = await getPengurusList();
+  const [{ data: list }, { data: kementerianLogos }] = await Promise.all([
+    getPengurusList(),
+    getKementerianLogoList(),
+  ]);
 
   const pimpinan = list.filter((p) => p.is_pimpinan);
   const kementerianMap = new Map<string, Pengurus[]>();
@@ -65,6 +85,14 @@ export default async function StrukturPage() {
     group.push(person);
     kementerianMap.set(key, group);
   }
+
+  const kementerianGroups: KementerianGroup[] = Array.from(kementerianMap.entries()).map(
+    ([nama, members]) => ({
+      nama,
+      logoUrl: findMatchingLogoUrl(nama, kementerianLogos),
+      members,
+    })
+  );
 
   return (
     <>
@@ -125,26 +153,12 @@ export default async function StrukturPage() {
                 </div>
               )}
 
-              {/* Per Kementerian */}
-              {Array.from(kementerianMap.entries()).map(([kementerian, members], idx) => (
-                <div key={kementerian} className="space-y-6">
-                  <div className="border-line flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <p className="text-label text-ink-muted">
-                        {String(idx + 2).padStart(2, "0")} / {siteConfig.structureTerm}
-                      </p>
-                      <h2 className="text-h2 text-navy-950 mt-1 font-bold">{kementerian}</h2>
-                    </div>
-                    <p className="text-ink-muted font-mono text-xs md:hidden">Geser ke samping →</p>
-                  </div>
-
-                  <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible lg:grid-cols-4">
-                    {members.map((person) => (
-                      <PengurusCard key={person.id} person={person} />
-                    ))}
-                  </div>
-                </div>
-              ))}
+              {/* Direktori Per Kementerian (Sidebar Kiri + Kartu Bulat) */}
+              <StrukturKementerianBrowser
+                groups={kementerianGroups}
+                structureTerm={siteConfig.structureTerm}
+                sectionIndexLabel={pimpinan.length > 0 ? "02" : "01"}
+              />
             </>
           )}
         </Container>

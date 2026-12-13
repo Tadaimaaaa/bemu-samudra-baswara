@@ -104,11 +104,7 @@ export default async function StrukturPage() {
 
   return (
     <>
-      <PageHeaderBand
-        eyebrow="Kepengurusan"
-        title="Struktur Kabinet"
-        description={`Susunan pimpinan utama (${siteConfig.leadership.join(", ")}) dan jajaran ${siteConfig.structureTerm} ${siteConfig.cabinetName}.`}
-      />
+      <PageHeaderBand eyebrow="Kepengurusan" title="Struktur Kabinet" />
 
       <section data-surface="light" className="bg-paper text-ink section-space">
         <Container className="space-y-16">

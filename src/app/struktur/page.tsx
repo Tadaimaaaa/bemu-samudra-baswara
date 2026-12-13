@@ -136,7 +136,7 @@ export default async function StrukturPage() {
               {pimpinan.length > 0 && (
                 <div className="space-y-6">
                   <div className="border-line flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
-                    <h2 className="text-h2 text-navy-950 font-bold">Pimpinan &amp; Sekretariat</h2>
+                    <h2 className="text-h2 text-navy-950 font-bold">Jajaran Ke Presidenan</h2>
                     <p className="text-ink-muted font-mono text-xs md:hidden">Geser ke samping →</p>
                   </div>
 

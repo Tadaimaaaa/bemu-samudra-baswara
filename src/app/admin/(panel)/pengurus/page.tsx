@@ -1,16 +1,22 @@
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
 import { getPengurusList } from "@/lib/content";
+import { DEFAULT_KABINET_ROSTER, normalizePengurusName } from "@/lib/kabinet-roster";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminEditableRow } from "@/components/admin/AdminEditableRow";
 import {
   createPengurusAction,
   deletePengurusAction,
+  syncDefaultKabinetAction,
   updatePengurusAction,
 } from "@/app/admin/(panel)/pengurus/actions";
 
 export default async function AdminPengurusPage() {
   const { data: list } = await getPengurusList();
+  const existingNames = new Set(list.map((p) => normalizePengurusName(p.nama)));
+  const missingCount = DEFAULT_KABINET_ROSTER.filter(
+    (member) => !existingNames.has(normalizePengurusName(member.nama))
+  ).length;
 
   return (
     <div className="space-y-10">
@@ -22,6 +28,32 @@ export default async function AdminPengurusPage() {
           (maksimal 5 MB).
         </p>
       </div>
+
+      {missingCount > 0 && (
+        <section className="border-navy-950/20 bg-gold-100 rounded-2xl border p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="font-display text-navy-950 text-base font-bold">
+                Sinkronkan Daftar Resmi Kabinet Samudra Baswara (40 Pengurus)
+              </p>
+              <p className="text-navy-950/80 text-xs leading-relaxed sm:text-sm">
+                Seluruh 40 pengurus sudah tampil di halaman publik <code>/struktur</code>. Klik
+                tombol di samping agar <strong>{missingCount}</strong> nama yang belum masuk ke
+                database tersimpan di daftar ini sehingga Anda bisa langsung mengunggah foto tiap
+                orang (foto yang sudah ada tidak akan tertimpa).
+              </p>
+            </div>
+            <ActionForm
+              action={syncDefaultKabinetAction}
+              submitLabel="Sinkronkan 40 Pengurus ke Database"
+              pendingLabel="Menyinkronkan..."
+              className="shrink-0"
+            >
+              {null}
+            </ActionForm>
+          </div>
+        </section>
+      )}
 
       <section className="border-line bg-paper rounded-2xl border p-5 sm:p-6">
         <h2 className="font-display text-navy-950 mb-4 text-xl font-bold">Tambah Pengurus</h2>

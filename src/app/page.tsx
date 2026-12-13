@@ -5,6 +5,7 @@ import {
   getProgramList,
   getSiteSettings,
 } from "@/lib/content";
+import { mergeWithDefaultKabinetRoster } from "@/lib/kabinet-roster";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { HomeSambutanSection } from "@/components/sections/HomeSambutanSection";
 import { HomeKementerianMarquee } from "@/components/sections/HomeKementerianMarquee";
@@ -29,8 +30,9 @@ export default async function HomePage() {
     getKementerianLogoList(),
   ]);
 
+  const pengurusList = mergeWithDefaultKabinetRoster(pengurusRes.data);
   const manifestoText = settingsRes.data?.manifesto ?? DEFAULT_PHILOSOPHY_MANIFESTO;
-  const presmaPengurus = pengurusRes.data.find(
+  const presmaPengurus = pengurusList.find(
     (p) =>
       p.jabatan.toLowerCase().includes("presiden mahasiswa") &&
       !p.jabatan.toLowerCase().includes("wakil")
@@ -47,7 +49,7 @@ export default async function HomePage() {
       <HomeManifesto manifestoText={manifestoText} />
       <HomeElementsShowcase />
       <HomeProgramsSection programs={programRes.data} />
-      <HomeStrukturSection pengurus={pengurusRes.data} />
+      <HomeStrukturSection pengurus={pengurusList} />
       <HomeKabarSection articles={kabarRes.data} />
       <HomeAspirasiSection />
     </>

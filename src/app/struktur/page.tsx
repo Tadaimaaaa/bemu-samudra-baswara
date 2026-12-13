@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { siteConfig } from "@/lib/site";
 import { getKementerianLogoList, getPengurusList } from "@/lib/content";
+import { mergeWithDefaultKabinetRoster } from "@/lib/kabinet-roster";
 import type { KementerianLogo, Pengurus } from "@/lib/content-schemas";
 import { Container } from "@/components/ui/Container";
 import { Placeholder } from "@/components/ui/Placeholder";
@@ -81,10 +82,12 @@ function PengurusCard({ person }: { person: Pengurus }) {
 }
 
 export default async function StrukturPage() {
-  const [{ data: list }, { data: kementerianLogos }] = await Promise.all([
+  const [{ data: rawList }, { data: kementerianLogos }] = await Promise.all([
     getPengurusList(),
     getKementerianLogoList(),
   ]);
+
+  const list = mergeWithDefaultKabinetRoster(rawList);
 
   const pimpinan = list.filter((p) => p.is_pimpinan);
   const pimpinanRowMap = new Map<number, Pengurus[]>();
@@ -95,20 +98,29 @@ export default async function StrukturPage() {
   }
   const pimpinanRows = Array.from(pimpinanRowMap.entries()).sort(([a], [b]) => a - b);
 
-  const kementerianMap = new Map<string, Pengurus[]>();
+  const kementerianMap = new Map<string, { displayName: string; members: Pengurus[] }>();
 
   for (const person of list) {
     if (person.is_pimpinan) continue;
-    const key = person.kementerian ?? "Jajaran Kementerian";
-    const group = kementerianMap.get(key) ?? [];
-    group.push(person);
-    kementerianMap.set(key, group);
+    const rawName = (person.kementerian ?? "Jajaran Kementerian").trim() || "Jajaran Kementerian";
+    const normKey = normalizeKementerianKey(rawName);
+    const existing = kementerianMap.get(normKey);
+    const hasCleanSpelling = !/\b(kementrian|negri)\b/i.test(rawName);
+
+    if (existing) {
+      existing.members.push(person);
+      if (hasCleanSpelling && /\b(kementrian|negri)\b/i.test(existing.displayName)) {
+        existing.displayName = rawName;
+      }
+    } else {
+      kementerianMap.set(normKey, { displayName: rawName, members: [person] });
+    }
   }
 
-  const kementerianGroups: KementerianGroup[] = Array.from(kementerianMap.entries()).map(
-    ([nama, members]) => ({
-      nama,
-      logoUrl: findMatchingLogoUrl(nama, kementerianLogos),
+  const kementerianGroups: KementerianGroup[] = Array.from(kementerianMap.values()).map(
+    ({ displayName, members }) => ({
+      nama: displayName,
+      logoUrl: findMatchingLogoUrl(displayName, kementerianLogos),
       members,
     })
   );

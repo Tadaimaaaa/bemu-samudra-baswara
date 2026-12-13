@@ -22,13 +22,42 @@ function getInitials(nama: string): string {
   return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
 }
 
+function getJabatanRank(jabatan: string): number {
+  const role = jabatan.trim().toLowerCase();
+
+  if (/\b(menteri koordinator|menko)\b/.test(role)) return 0;
+  if (/\b(wakil menteri|wamen|wakil kepala|wakil ketua)\b/.test(role)) return 2;
+  if (
+    /\b(wakil koordinator|wakadiv|wakabid|wakabiro|wakil direktur|wakil kadiv|wakil kabid)\b/.test(
+      role
+    )
+  ) {
+    return 6;
+  }
+  if (
+    /\b(direktur|dirjen|kepala divisi|kepala bidang|kepala biro|kadiv|kabid|kabiro|koordinator|koor)\b/.test(
+      role
+    )
+  ) {
+    return 5;
+  }
+  if (/\b(menteri|kepala|ketua)\b/.test(role)) return 1;
+  if (/\b(sekretaris|sekjen)\b/.test(role)) return 3;
+  if (/\bbendahara\b/.test(role)) return 4;
+  if (/\b(staf ahli|staff ahli)\b/.test(role)) return 7;
+  if (/\b(staf|staff|anggota|pengurus)\b/.test(role)) return 8;
+  return 9;
+}
+
 function isLeadRole(jabatan: string): boolean {
-  return /menteri|koordinator|kepala|ketua|sekretaris/i.test(jabatan);
+  return /\b(menteri|koordinator|kepala|ketua|sekretaris|bendahara|direktur|dirjen|kadiv|kabid|kabiro|menko|wamen)\b/i.test(
+    jabatan
+  );
 }
 
 /**
  * Direktori kementerian interaktif dengan sidebar daftar kementerian di kiri
- * dan grid kartu anggota berfoto bulat di sebelah kanan.
+ * dan grid kartu anggota berfoto 3:4 yang diurutkan berdasarkan hierarki jabatan.
  */
 export function StrukturKementerianBrowser({
   groups,
@@ -41,6 +70,13 @@ export function StrukturKementerianBrowser({
   }
 
   const activeGroup = groups.find((group) => group.nama === activeName) ?? groups[0]!;
+  const sortedMembers = [...activeGroup.members].sort((a, b) => {
+    const rankDiff = getJabatanRank(a.jabatan) - getJabatanRank(b.jabatan);
+    if (rankDiff !== 0) return rankDiff;
+    const orderDiff = a.urutan - b.urutan;
+    if (orderDiff !== 0) return orderDiff;
+    return a.nama.localeCompare(b.nama, "id");
+  });
 
   return (
     <div className="space-y-6">
@@ -115,7 +151,7 @@ export function StrukturKementerianBrowser({
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {activeGroup.members.map((person) => {
+              {sortedMembers.map((person) => {
                 const lead = isLeadRole(person.jabatan);
                 return (
                   <article

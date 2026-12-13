@@ -127,15 +127,15 @@ export function StrukturKementerianBrowser({
                 return (
                   <article
                     key={person.id}
-                    className="border-line bg-paper-2/70 hover:border-navy-800 hover:bg-paper flex flex-col items-center rounded-2xl border px-5 py-7 text-center transition-all hover:shadow-xs"
+                    className="border-line bg-paper-2/70 hover:border-navy-800 hover:bg-paper flex flex-col items-center rounded-2xl border px-5 py-6 text-center transition-all hover:shadow-xs"
                   >
-                    <div className="border-paper bg-navy-950 relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 shadow-xs">
+                    <div className="border-line bg-navy-950 relative flex aspect-[3/4] w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl border shadow-xs">
                       {person.foto_url ? (
                         <Image
                           src={person.foto_url}
                           alt={`${person.nama} — ${person.jabatan}`}
                           fill
-                          sizes="96px"
+                          sizes="128px"
                           className="object-cover object-top"
                         />
                       ) : (

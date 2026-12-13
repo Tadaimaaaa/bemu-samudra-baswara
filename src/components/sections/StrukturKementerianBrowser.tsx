@@ -80,11 +80,8 @@ export function StrukturKementerianBrowser({
 
   return (
     <div className="space-y-6">
-      <div className="border-line flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="border-line border-b pb-4">
         <h2 className="text-h2 text-navy-950 font-bold">Jajaran {structureTerm}</h2>
-        <p className="text-ink-muted text-xs">
-          {groups.length} {structureTerm} terdaftar
-        </p>
       </div>
 
       <div className="border-line bg-paper rounded-2xl border p-4 shadow-xs sm:p-6">

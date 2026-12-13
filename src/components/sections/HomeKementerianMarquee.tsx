@@ -126,6 +126,7 @@ function MinistryBadgeCard({ item }: { item: StripItem }) {
  */
 export function HomeKementerianMarquee({ logos }: HomeKementerianMarqueeProps) {
   const trackItems = buildLoopItems(logos);
+  const durationSec = Math.max(65, trackItems.length * 8);
 
   return (
     <section
@@ -160,7 +161,10 @@ export function HomeKementerianMarquee({ logos }: HomeKementerianMarqueeProps) {
           className="from-paper pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l to-transparent sm:w-24"
         />
 
-        <div className="animate-marquee-ltr flex w-max">
+        <div
+          className="animate-marquee-ltr flex w-max"
+          style={{ animationDuration: `${durationSec}s` }}
+        >
           <div className="flex shrink-0 items-center gap-4 pr-4">
             {trackItems.map((item) => (
               <MinistryBadgeCard key={item.key} item={item} />

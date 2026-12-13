@@ -99,7 +99,7 @@ export default async function AdminPengurusPage() {
                   name="is_pimpinan"
                   className="border-line accent-navy-800 h-4 w-4"
                 />
-                <span>Tampilkan di grup Jajaran Ke Presidenan</span>
+                <span>Tampilkan di grup Jajaran Kepresidenan</span>
               </label>
             </div>
           </div>
@@ -262,7 +262,7 @@ export default async function AdminPengurusPage() {
                             defaultChecked={person.is_pimpinan}
                             className="border-line accent-navy-800 h-4 w-4"
                           />
-                          <span>Tampilkan di grup Jajaran Ke Presidenan</span>
+                          <span>Tampilkan di grup Jajaran Kepresidenan</span>
                         </label>
                       </div>
                     </div>

@@ -33,7 +33,7 @@ function findMatchingLogoUrl(
 
 function PengurusCard({ person }: { person: Pengurus }) {
   return (
-    <article className="border-line bg-paper flex w-[76vw] max-w-[280px] shrink-0 snap-start flex-col border md:w-auto md:max-w-none">
+    <article className="border-line bg-paper flex w-[76vw] max-w-[280px] shrink-0 snap-start flex-col border md:w-[270px] md:max-w-none lg:w-[280px]">
       {person.foto_url ? (
         <div className="bg-navy-900 relative aspect-[4/5] w-full overflow-hidden">
           <Image
@@ -135,12 +135,12 @@ export default async function StrukturPage() {
               {/* Pimpinan Utama */}
               {pimpinan.length > 0 && (
                 <div className="space-y-6">
-                  <div className="border-line flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="border-line flex flex-col items-center gap-1 border-b pb-4 text-center">
                     <h2 className="text-h2 text-navy-950 font-bold">Jajaran Kepresidenan</h2>
                     <p className="text-ink-muted font-mono text-xs md:hidden">Geser ke samping →</p>
                   </div>
 
-                  <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible lg:grid-cols-4">
+                  <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:flex-wrap md:justify-center md:gap-6 md:overflow-visible">
                     {pimpinan.map((person) => (
                       <PengurusCard key={person.id} person={person} />
                     ))}

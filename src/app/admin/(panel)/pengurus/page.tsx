@@ -77,6 +77,9 @@ export default async function AdminPengurusPage() {
                 defaultValue={0}
                 className="border-line bg-paper text-ink mt-1.5 min-h-[44px] w-full border px-3.5 py-2 text-sm"
               />
+              <p className="text-ink-muted mt-1 text-[11px]">
+                Di Jajaran Kepresidenan, nomor urut yang sama tampil sejajar dalam 1 baris.
+              </p>
             </div>
 
             <div>

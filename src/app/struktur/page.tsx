@@ -76,6 +76,14 @@ export default async function StrukturPage() {
   ]);
 
   const pimpinan = list.filter((p) => p.is_pimpinan);
+  const pimpinanRowMap = new Map<number, Pengurus[]>();
+  for (const person of pimpinan) {
+    const group = pimpinanRowMap.get(person.urutan) ?? [];
+    group.push(person);
+    pimpinanRowMap.set(person.urutan, group);
+  }
+  const pimpinanRows = Array.from(pimpinanRowMap.entries()).sort(([a], [b]) => a - b);
+
   const kementerianMap = new Map<string, Pengurus[]>();
 
   for (const person of list) {
@@ -140,9 +148,20 @@ export default async function StrukturPage() {
                     <p className="text-ink-muted font-mono text-xs md:hidden">Geser ke samping →</p>
                   </div>
 
-                  <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:flex-wrap md:justify-center md:gap-6 md:overflow-visible">
-                    {pimpinan.map((person) => (
-                      <PengurusCard key={person.id} person={person} />
+                  <div className="space-y-8">
+                    {pimpinanRows.map(([urutan, rowMembers]) => (
+                      <div
+                        key={urutan}
+                        className={
+                          rowMembers.length === 1
+                            ? "flex justify-center"
+                            : "flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:flex-wrap md:justify-center md:gap-6 md:overflow-visible"
+                        }
+                      >
+                        {rowMembers.map((person) => (
+                          <PengurusCard key={person.id} person={person} />
+                        ))}
+                      </div>
                     ))}
                   </div>
                 </div>

@@ -124,27 +124,21 @@ export function StrukturKementerianBrowser({
 
           {/* Panel kanan: header + grid kartu anggota berfoto bulat */}
           <div role="tabpanel" className="min-w-0 lg:col-span-8 xl:col-span-9">
-            <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-              <div className="flex min-w-0 items-center gap-3">
-                {activeGroup.logoUrl && (
-                  <div className="border-line bg-paper-2 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1.5">
-                    <Image
-                      src={activeGroup.logoUrl}
-                      alt={`Logo ${activeGroup.nama}`}
-                      width={40}
-                      height={40}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                )}
-                <h3 className="font-display text-navy-950 truncate text-xl font-bold sm:text-2xl">
-                  {activeGroup.nama}
-                </h3>
-              </div>
-
-              <span className="border-line bg-paper-2 text-navy-950 shrink-0 rounded-full border px-3.5 py-1 text-xs font-semibold">
-                {activeGroup.members.length} Personel
-              </span>
+            <div className="border-line flex items-center gap-3 border-b pb-4">
+              {activeGroup.logoUrl && (
+                <div className="border-line bg-paper-2 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1.5">
+                  <Image
+                    src={activeGroup.logoUrl}
+                    alt={`Logo ${activeGroup.nama}`}
+                    width={40}
+                    height={40}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              )}
+              <h3 className="font-display text-navy-950 truncate text-xl font-bold sm:text-2xl">
+                {activeGroup.nama}
+              </h3>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

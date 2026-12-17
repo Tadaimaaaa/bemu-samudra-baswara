@@ -18,6 +18,7 @@ import {
   createSertifikatPenerimaAction,
   deleteSertifikatKegiatanAction,
   deleteSertifikatPenerimaAction,
+  markAllLayakSertifikatPenerimaAction,
   toggleLayakSertifikatPenerimaAction,
   updateSertifikatKegiatanAction,
   updateSertifikatPenerimaAction,
@@ -556,9 +557,35 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
 
           {/* Daftar Peserta */}
           <div className="space-y-3">
-            <h3 className="font-display text-navy-950 text-lg font-bold">
-              Daftar Peserta Terdaftar ({recipients.length})
-            </h3>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="font-display text-navy-950 text-lg font-bold">
+                Daftar Peserta Terdaftar ({recipients.length})
+              </h3>
+
+              {recipients.length > 0 && tidakLayakCount > 0 && (
+                <form action={markAllLayakSertifikatPenerimaAction}>
+                  <input type="hidden" name="kegiatan_id" value={selectedKegiatan.id} />
+                  <button
+                    type="submit"
+                    className="bg-navy-950 text-gold-400 hover:bg-gold-500 hover:text-navy-950 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                    <span>Tandai Layak Semua ({tidakLayakCount})</span>
+                  </button>
+                </form>
+              )}
+
+              {recipients.length > 0 && tidakLayakCount === 0 && (
+                <span className="border-navy-800/30 bg-navy-100/70 text-navy-950 inline-flex items-center gap-1.5 self-start rounded-full border px-3.5 py-1.5 text-xs font-semibold sm:self-auto">
+                  <CheckCircle2
+                    className="text-navy-800 h-3.5 w-3.5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  <span>Semua Layak Cetak</span>
+                </span>
+              )}
+            </div>
 
             {recipients.length === 0 ? (
               <p className="text-ink-muted border-line rounded-2xl border p-6 text-sm">

@@ -293,7 +293,42 @@ export async function bulkImportSertifikatPenerimaAction(
     return { ok: false, message: "Masukkan minimal satu baris nama peserta." };
   }
 
-  const rowsToInsert: Array<{
+  const uniqueNames = new Map<string, string>();
+  for (const line of lines) {
+    const nama = line
+      .replace(/^(?:\d+[.)]\s*|[-•*]\s*)/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (nama.length < 2) continue;
+
+    const normalized = normalizeNamaSertifikat(nama);
+    if (!uniqueNames.has(normalized)) {
+      uniqueNames.set(normalized, nama);
+    }
+  }
+
+  if (uniqueNames.size === 0) {
+    return { ok: false, message: "Tidak ada nama valid yang terbaca dari daftar." };
+  }
+
+  const { data: existingRows, error: fetchError } = await supabase
+    .from("sertifikat_penerima")
+    .select("id, nama_normalized, layak")
+    .eq("kegiatan_id", kegiatanId);
+
+  if (fetchError) {
+    return { ok: false, message: `Gagal memeriksa daftar peserta: ${fetchError.message}` };
+  }
+
+  const existingByNorm = new Map<string, { id: string; layak: boolean }>();
+  for (const row of existingRows ?? []) {
+    existingByNorm.set(String(row.nama_normalized), {
+      id: String(row.id),
+      layak: Boolean(row.layak),
+    });
+  }
+
+  const newRows: Array<{
     kegiatan_id: string;
     nama: string;
     nama_normalized: string;
@@ -303,39 +338,67 @@ export async function bulkImportSertifikatPenerimaAction(
     layak: boolean;
     catatan_kelayakan: string | null;
   }> = [];
+  const upgradeToLayakIds: string[] = [];
 
-  for (const line of lines) {
-    const nama = line
-      .replace(/^(?:\d+[.)]\s*|[-•*]\s*)/, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (nama.length < 2) continue;
-
-    rowsToInsert.push({
-      kegiatan_id: kegiatanId,
-      nama,
-      nama_normalized: normalizeNamaSertifikat(nama),
-      nim: null,
-      peran: "Peserta",
-      nomor_sertifikat: null,
-      layak: true,
-      catatan_kelayakan: null,
-    });
+  for (const [namaNormalized, nama] of uniqueNames.entries()) {
+    const existing = existingByNorm.get(namaNormalized);
+    if (!existing) {
+      newRows.push({
+        kegiatan_id: kegiatanId,
+        nama,
+        nama_normalized: namaNormalized,
+        nim: null,
+        peran: "Peserta",
+        nomor_sertifikat: null,
+        layak: true,
+        catatan_kelayakan: null,
+      });
+    } else if (!existing.layak) {
+      upgradeToLayakIds.push(existing.id);
+    }
   }
 
-  if (rowsToInsert.length === 0) {
-    return { ok: false, message: "Tidak ada nama valid yang terbaca dari daftar." };
+  if (newRows.length > 0) {
+    const { error: insertError } = await supabase.from("sertifikat_penerima").insert(newRows);
+    if (insertError) {
+      return { ok: false, message: `Gagal mengimpor daftar peserta: ${insertError.message}` };
+    }
   }
 
-  const { error } = await supabase.from("sertifikat_penerima").insert(rowsToInsert);
-  if (error) {
-    return { ok: false, message: `Gagal mengimpor daftar peserta: ${error.message}` };
+  if (upgradeToLayakIds.length > 0) {
+    const { error: updateError } = await supabase
+      .from("sertifikat_penerima")
+      .update({ layak: true, catatan_kelayakan: null })
+      .in("id", upgradeToLayakIds);
+
+    if (updateError) {
+      return {
+        ok: false,
+        message: `Gagal menandai layak peserta yang sudah ada: ${updateError.message}`,
+      };
+    }
   }
 
   revalidateSertifikatPaths();
+
+  if (newRows.length === 0 && upgradeToLayakIds.length === 0) {
+    return {
+      ok: true,
+      message: `Semua ${uniqueNames.size} nama di daftar sudah terdaftar dan berstatus LAYAK cetak.`,
+    };
+  }
+
+  const summaryParts: string[] = [];
+  if (newRows.length > 0) {
+    summaryParts.push(`${newRows.length} peserta baru ditambahkan`);
+  }
+  if (upgradeToLayakIds.length > 0) {
+    summaryParts.push(`${upgradeToLayakIds.length} peserta diperbarui`);
+  }
+
   return {
     ok: true,
-    message: `${rowsToInsert.length} data peserta berhasil ditambahkan ke daftar sertifikat.`,
+    message: `${summaryParts.join(" & ")} dan otomatis ditandai LAYAK cetak.`,
   };
 }
 
@@ -400,6 +463,21 @@ export async function toggleLayakSertifikatPenerimaAction(formData: FormData): P
   if (!supabase || !id) return;
 
   await supabase.from("sertifikat_penerima").update({ layak: nextLayak }).eq("id", id);
+  revalidateSertifikatPaths();
+}
+
+export async function markAllLayakSertifikatPenerimaAction(formData: FormData): Promise<void> {
+  await requireAdminUser();
+  const supabase = await createSupabaseServerClient();
+  const kegiatanId = String(formData.get("kegiatan_id") ?? "").trim();
+  if (!supabase || !kegiatanId) return;
+
+  await supabase
+    .from("sertifikat_penerima")
+    .update({ layak: true, catatan_kelayakan: null })
+    .eq("kegiatan_id", kegiatanId)
+    .eq("layak", false);
+
   revalidateSertifikatPaths();
 }
 

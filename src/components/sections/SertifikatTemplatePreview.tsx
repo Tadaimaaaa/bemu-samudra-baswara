@@ -60,11 +60,39 @@ async function loadImageForCanvas(url: string): Promise<HTMLImageElement> {
   });
 }
 
+function formatCertificateScriptName(nama: string): string {
+  const clean = nama.trim().replace(/\s+/g, " ");
+  if (!clean) return nama;
+  // Jika tersimpan huruf kapital semua (mis. AHLAZZIKRI AZAMUDDIN), ubah ke Title Case agar font script rapi
+  if (clean === clean.toUpperCase() && clean !== clean.toLowerCase()) {
+    return clean
+      .toLowerCase()
+      .split(" ")
+      .map((word) => (word.length > 0 ? `${word[0]!.toUpperCase()}${word.slice(1)}` : ""))
+      .join(" ");
+  }
+  return clean;
+}
+
+function getResolvedScriptFontStack(): string {
+  if (typeof window === "undefined") {
+    return '"Anastasia Script", cursive';
+  }
+  const certVar = getComputedStyle(document.documentElement)
+    .getPropertyValue("--font-cert-script")
+    .trim();
+  return certVar ? `"Anastasia Script", ${certVar}, cursive` : '"Anastasia Script", cursive';
+}
+
 async function generateCustomTemplatePngDataUrl(
   sertifikat: SertifikatVerifiedData
 ): Promise<string> {
   if (!sertifikat.template_url) {
     throw new Error("URL template tidak tersedia.");
+  }
+
+  if (typeof document !== "undefined" && "fonts" in document) {
+    await document.fonts.ready;
   }
 
   const templateImg = await loadImageForCanvas(sertifikat.template_url);
@@ -88,21 +116,30 @@ async function generateCustomTemplatePngDataUrl(
   ctx.textBaseline = "middle";
   ctx.fillStyle = sertifikat.nama_warna;
 
+  const displayName = formatCertificateScriptName(sertifikat.nama);
+  const scriptFontStack = getResolvedScriptFontStack();
   const basePx = (sertifikat.nama_ukuran / 1600) * width;
-  const maxTextWidth = width * 0.84;
+  const maxTextWidth = width * 0.82;
 
-  // Kecilkan font otomatis hanya jika nama sangat panjang melewati 84% lebar desain
-  let fontPx = basePx;
-  ctx.font = `700 ${fontPx}px "Plus Jakarta Sans", "Bricolage Grotesque", sans-serif`;
-  while (fontPx > 18 && ctx.measureText(sertifikat.nama).width > maxTextWidth) {
-    fontPx -= 2;
-    ctx.font = `700 ${fontPx}px "Plus Jakarta Sans", "Bricolage Grotesque", sans-serif`;
+  try {
+    await document.fonts.load(`400 ${Math.round(basePx)}px ${scriptFontStack}`, displayName);
+  } catch {
+    // Abaikan jika load font subset melempar error
   }
 
-  ctx.fillText(sertifikat.nama, width / 2, (sertifikat.nama_posisi_y / 100) * height);
+  // Kecilkan font otomatis hanya jika nama sangat panjang melewati 82% lebar desain
+  let fontPx = basePx;
+  ctx.font = `400 ${fontPx}px ${scriptFontStack}`;
+  while (fontPx > 22 && ctx.measureText(displayName).width > maxTextWidth) {
+    fontPx -= 2;
+    ctx.font = `400 ${fontPx}px ${scriptFontStack}`;
+  }
+
+  ctx.fillText(displayName, width / 2, (sertifikat.nama_posisi_y / 100) * height);
 
   if (sertifikat.tampilkan_nomor) {
-    const nomorPx = (Math.max(14, Math.round(sertifikat.nama_ukuran * 0.42)) / 1600) * width;
+    const nomorBase = Math.min(28, Math.max(14, Math.round(sertifikat.nama_ukuran * 0.34)));
+    const nomorPx = (nomorBase / 1600) * width;
     ctx.font = `600 ${nomorPx}px "Plus Jakarta Sans", sans-serif`;
     ctx.fillText(
       sertifikat.nomor_sertifikat,
@@ -112,7 +149,8 @@ async function generateCustomTemplatePngDataUrl(
   }
 
   if (sertifikat.tampilkan_peran) {
-    const peranPx = (Math.max(16, Math.round(sertifikat.nama_ukuran * 0.48)) / 1600) * width;
+    const peranBase = Math.min(32, Math.max(16, Math.round(sertifikat.nama_ukuran * 0.38)));
+    const peranPx = (peranBase / 1600) * width;
     ctx.font = `600 ${peranPx}px "Plus Jakarta Sans", sans-serif`;
     ctx.fillText(
       `Sebagai ${sertifikat.peran}`,
@@ -373,7 +411,7 @@ export function SertifikatTemplatePreview({ sertifikat }: SertifikatTemplatePrev
                   top: `${sertifikat.nomor_posisi_y}%`,
                   transform: "translateY(-50%)",
                   color: sertifikat.nama_warna,
-                  fontSize: `${(Math.max(14, Math.round(sertifikat.nama_ukuran * 0.42)) / 1600) * 100}cqw`,
+                  fontSize: `${(Math.min(28, Math.max(14, Math.round(sertifikat.nama_ukuran * 0.34))) / 1600) * 100}cqw`,
                   lineHeight: 1.2,
                 }}
               >
@@ -382,7 +420,7 @@ export function SertifikatTemplatePreview({ sertifikat }: SertifikatTemplatePrev
             )}
 
             <p
-              className="font-sans pointer-events-none absolute inset-x-[8%] text-center font-bold tracking-wide"
+              className="font-cert-script pointer-events-none absolute inset-x-[8%] text-center font-normal"
               style={{
                 top: `${sertifikat.nama_posisi_y}%`,
                 transform: "translateY(-50%)",
@@ -391,7 +429,7 @@ export function SertifikatTemplatePreview({ sertifikat }: SertifikatTemplatePrev
                 lineHeight: 1.15,
               }}
             >
-              {sertifikat.nama}
+              {formatCertificateScriptName(sertifikat.nama)}
             </p>
 
             {sertifikat.tampilkan_peran && (
@@ -401,7 +439,7 @@ export function SertifikatTemplatePreview({ sertifikat }: SertifikatTemplatePrev
                   top: `${sertifikat.peran_posisi_y}%`,
                   transform: "translateY(-50%)",
                   color: sertifikat.nama_warna,
-                  fontSize: `${(Math.max(16, Math.round(sertifikat.nama_ukuran * 0.48)) / 1600) * 100}cqw`,
+                  fontSize: `${(Math.min(32, Math.max(16, Math.round(sertifikat.nama_ukuran * 0.38))) / 1600) * 100}cqw`,
                   lineHeight: 1.2,
                 }}
               >

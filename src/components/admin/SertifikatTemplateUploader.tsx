@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ImagePlus } from "lucide-react";
 
 const COLOR_PRESETS = [
+  { label: "Cokelat", hex: "#3b2b1d" },
   { label: "Navy", hex: "#081b30" },
   { label: "Putih", hex: "#ffffff" },
   { label: "Emas", hex: "#d9ad00" },
@@ -28,7 +29,7 @@ export function SertifikatTemplateUploader({
   initialTemplateUrl = null,
   initialNamaPosisiY = 47,
   initialNamaWarna = "#081b30",
-  initialNamaUkuran = 46,
+  initialNamaUkuran = 88,
   initialTampilkanNomor = false,
   initialNomorPosisiY = 33,
   initialTampilkanPeran = false,
@@ -155,7 +156,7 @@ export function SertifikatTemplateUploader({
                 name="nama_ukuran"
                 type="range"
                 min={20}
-                max={96}
+                max={140}
                 step={1}
                 value={namaUkuran}
                 onChange={(e) => setNamaUkuran(Number(e.target.value))}
@@ -296,7 +297,7 @@ export function SertifikatTemplateUploader({
                     top: `${nomorPosisiY}%`,
                     transform: "translateY(-50%)",
                     color: namaWarna,
-                    fontSize: `${(Math.max(14, Math.round(namaUkuran * 0.42)) / 1600) * 100}cqw`,
+                    fontSize: `${(Math.min(28, Math.max(14, Math.round(namaUkuran * 0.34))) / 1600) * 100}cqw`,
                     lineHeight: 1.2,
                   }}
                 >
@@ -305,7 +306,7 @@ export function SertifikatTemplateUploader({
               )}
 
               <p
-                className="font-sans pointer-events-none absolute inset-x-[8%] text-center font-bold tracking-wide"
+                className="font-cert-script pointer-events-none absolute inset-x-[8%] text-center font-normal"
                 style={{
                   top: `${namaPosisiY}%`,
                   transform: "translateY(-50%)",
@@ -314,7 +315,7 @@ export function SertifikatTemplateUploader({
                   lineHeight: 1.15,
                 }}
               >
-                AHLAZZIKRI AZAMUDDIN
+                Ahlazzikri Azamuddin
               </p>
 
               {tampilkanPeran && (
@@ -324,7 +325,7 @@ export function SertifikatTemplateUploader({
                     top: `${peranPosisiY}%`,
                     transform: "translateY(-50%)",
                     color: namaWarna,
-                    fontSize: `${(Math.max(16, Math.round(namaUkuran * 0.48)) / 1600) * 100}cqw`,
+                    fontSize: `${(Math.min(32, Math.max(16, Math.round(namaUkuran * 0.38))) / 1600) * 100}cqw`,
                     lineHeight: 1.2,
                   }}
                 >

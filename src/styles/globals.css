@@ -175,6 +175,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.font-cert-script {
+  font-family: "Anastasia Script", var(--font-cert-script), cursive;
+}
+
 .measure {
   max-width: 68ch;
 }

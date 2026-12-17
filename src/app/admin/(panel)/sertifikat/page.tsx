@@ -391,10 +391,29 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
 
                         <SertifikatTemplateUploader
                           idPrefix={`edit-keg-${keg.id}`}
-                          initialTemplateUrl={keg.template_url}
-                          initialNamaPosisiY={keg.nama_posisi_y}
-                          initialNamaWarna={keg.nama_warna}
-                          initialNamaUkuran={keg.nama_ukuran}
+                          initialTemplateUrl={
+                            keg.template_url ??
+                            (/hirm/i.test(keg.nama) ? "/images/sertifikat-hirm-2026.jpg" : null)
+                          }
+                          initialNamaPosisiY={
+                            !keg.template_url && /hirm/i.test(keg.nama) && keg.nama_posisi_y === 47
+                              ? 57.5
+                              : keg.nama_posisi_y
+                          }
+                          initialNamaWarna={
+                            !keg.template_url &&
+                            /hirm/i.test(keg.nama) &&
+                            keg.nama_warna === "#081b30"
+                              ? "#3b2b1d"
+                              : keg.nama_warna
+                          }
+                          initialNamaUkuran={
+                            !keg.template_url &&
+                            /hirm/i.test(keg.nama) &&
+                            (keg.nama_ukuran === 46 || keg.nama_ukuran === 88)
+                              ? 96
+                              : keg.nama_ukuran
+                          }
                           initialTampilkanNomor={keg.tampilkan_nomor}
                           initialNomorPosisiY={keg.nomor_posisi_y}
                           initialTampilkanPeran={keg.tampilkan_peran}

@@ -206,6 +206,12 @@ export async function POST(request: NextRequest) {
       ? `${kodeNomor}/${match.id.slice(0, 6).toUpperCase()}`
       : `BEMU-SERT/${match.id.slice(0, 8).toUpperCase()}`);
 
+  const dbTemplateUrl = match.template_url ? String(match.template_url) : null;
+  const useDefaultHirmDesign = !dbTemplateUrl && /hirm/i.test(match.kegiatan_nama);
+  const savedY = match.nama_posisi_y != null ? Number(match.nama_posisi_y) : 47;
+  const savedColor = match.nama_warna ? String(match.nama_warna) : "#081b30";
+  const savedSize = match.nama_ukuran != null ? Number(match.nama_ukuran) : 88;
+
   const sertifikat: SertifikatVerifiedData = {
     id: match.id,
     nama: match.nama,
@@ -216,13 +222,13 @@ export async function POST(request: NextRequest) {
     kegiatan_tema: match.kegiatan_tema,
     kegiatan_tanggal: match.kegiatan_tanggal,
     kegiatan_penyelenggara: match.kegiatan_penyelenggara,
-    template_url: match.template_url ? String(match.template_url) : null,
-    nama_posisi_y: Number(match.nama_posisi_y ?? 47),
-    nama_warna: match.nama_warna ? String(match.nama_warna) : "#081b30",
-    nama_ukuran: Number(match.nama_ukuran ?? 46),
-    tampilkan_nomor: Boolean(match.tampilkan_nomor ?? false),
+    template_url: useDefaultHirmDesign ? "/images/sertifikat-hirm-2026.jpg" : dbTemplateUrl,
+    nama_posisi_y: useDefaultHirmDesign && savedY === 47 ? 57.5 : savedY,
+    nama_warna: useDefaultHirmDesign && savedColor === "#081b30" ? "#3b2b1d" : savedColor,
+    nama_ukuran: useDefaultHirmDesign && (savedSize === 46 || savedSize === 88) ? 96 : savedSize,
+    tampilkan_nomor: useDefaultHirmDesign ? false : Boolean(match.tampilkan_nomor ?? false),
     nomor_posisi_y: Number(match.nomor_posisi_y ?? 33),
-    tampilkan_peran: Boolean(match.tampilkan_peran ?? false),
+    tampilkan_peran: useDefaultHirmDesign ? false : Boolean(match.tampilkan_peran ?? false),
     peran_posisi_y: Number(match.peran_posisi_y ?? 56),
   };
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Great_Vibes, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import { siteConfig } from "@/lib/site";
@@ -21,6 +21,13 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const certScript = Great_Vibes({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-cert-script",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: `${siteConfig.cabinetName} — ${siteConfig.organizationName}`,
@@ -39,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html
       lang="id"
-      className={`${bricolage.variable} ${jakarta.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${certScript.variable}`}
       suppressHydrationWarning
     >
       <head>

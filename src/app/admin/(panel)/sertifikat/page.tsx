@@ -552,10 +552,8 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
                 Impor Daftar Nama Massal
               </h3>
               <p className="text-ink-muted mb-4 text-xs leading-relaxed">
-                Tempel banyak nama sekaligus (1 baris = 1 orang). Cukup tulis nama saja, atau
-                pisahkan dengan tanda <code>|</code> untuk detail lengkap:
-                <br />
-                <code>Nama | NIM | Peran | layak/tidak | Nomor | Catatan</code>
+                Tempel banyak nama sekaligus (1 baris = 1 nama). Semua nama yang diimpor otomatis
+                berstatus Layak sebagai Peserta.
               </p>
 
               <ActionForm
@@ -565,16 +563,14 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
                 <input type="hidden" name="kegiatan_id" value={selectedKegiatan.id} />
                 <div>
                   <label htmlFor="peserta-bulk" className="text-label text-ink-muted block">
-                    Daftar Peserta (Per Baris)
+                    Daftar Nama (Per Baris)
                   </label>
                   <textarea
                     id="peserta-bulk"
                     name="bulk_lines"
-                    rows={8}
+                    rows={10}
                     required
-                    placeholder={
-                      "Ahmad Fauzan | 23101152610001 | Peserta | layak\nSiti Rahma | 23101152610002 | Panitia | layak\nBudi Santoso | 23101152610003 | Peserta | tidak | | Presensi kurang dari batas minimal"
-                    }
+                    placeholder={"Ahmad Fauzan\nSiti Rahma\nBudi Santoso"}
                     className="border-line bg-paper text-ink mt-1.5 w-full border p-3 text-xs leading-relaxed"
                   />
                 </div>

@@ -22,13 +22,6 @@ function revalidateSertifikatPaths() {
   revalidatePath("/admin/sertifikat");
 }
 
-function parseLayakToken(token: string | undefined): boolean {
-  if (!token) return true;
-  const clean = token.trim().toLowerCase();
-  if (!clean) return true;
-  return !["tidak", "tidak layak", "false", "0", "no", "belum", "ditolak", "gagal"].includes(clean);
-}
-
 export async function createSertifikatKegiatanAction(
   _prevState: ActionState,
   formData: FormData
@@ -312,25 +305,21 @@ export async function bulkImportSertifikatPenerimaAction(
   }> = [];
 
   for (const line of lines) {
-    const parts = line.split("|").map((part) => part.trim());
-    const nama = parts[0] ?? "";
+    const nama = line
+      .replace(/^(?:\d+[.)]\s*|[-•*]\s*)/, "")
+      .replace(/\s+/g, " ")
+      .trim();
     if (nama.length < 2) continue;
-
-    const nim = parts[1] && parts[1].length > 0 ? parts[1] : null;
-    const peran = parts[2] && parts[2].length > 0 ? parts[2] : "Peserta";
-    const layak = parseLayakToken(parts[3]);
-    const nomorSertifikat = parts[4] && parts[4].length > 0 ? parts[4] : null;
-    const catatanKelayakan = parts[5] && parts[5].length > 0 ? parts[5] : null;
 
     rowsToInsert.push({
       kegiatan_id: kegiatanId,
       nama,
       nama_normalized: normalizeNamaSertifikat(nama),
-      nim,
-      peran,
-      nomor_sertifikat: nomorSertifikat,
-      layak,
-      catatan_kelayakan: catatanKelayakan,
+      nim: null,
+      peran: "Peserta",
+      nomor_sertifikat: null,
+      layak: true,
+      catatan_kelayakan: null,
     });
   }
 

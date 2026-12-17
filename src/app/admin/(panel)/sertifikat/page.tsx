@@ -10,6 +10,7 @@ import { formatTanggalIndonesia } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminEditableRow } from "@/components/admin/AdminEditableRow";
+import { SertifikatBulkImportCard } from "@/components/admin/SertifikatBulkImportCard";
 import { SertifikatTemplateUploader } from "@/components/admin/SertifikatTemplateUploader";
 import {
   bulkImportSertifikatPenerimaAction,
@@ -547,35 +548,10 @@ export default async function AdminSertifikatPage({ searchParams }: AdminSertifi
             </div>
 
             {/* Impor Massal */}
-            <div className="border-line bg-paper rounded-2xl border p-5 sm:p-6">
-              <h3 className="font-display text-navy-950 mb-2 text-lg font-bold">
-                Impor Daftar Nama Massal
-              </h3>
-              <p className="text-ink-muted mb-4 text-xs leading-relaxed">
-                Tempel banyak nama sekaligus (1 baris = 1 nama). Semua nama yang diimpor otomatis
-                berstatus Layak sebagai Peserta.
-              </p>
-
-              <ActionForm
-                action={bulkImportSertifikatPenerimaAction}
-                submitLabel="Impor Daftar Peserta"
-              >
-                <input type="hidden" name="kegiatan_id" value={selectedKegiatan.id} />
-                <div>
-                  <label htmlFor="peserta-bulk" className="text-label text-ink-muted block">
-                    Daftar Nama (Per Baris)
-                  </label>
-                  <textarea
-                    id="peserta-bulk"
-                    name="bulk_lines"
-                    rows={10}
-                    required
-                    placeholder={"Ahmad Fauzan\nSiti Rahma\nBudi Santoso"}
-                    className="border-line bg-paper text-ink mt-1.5 w-full border p-3 text-xs leading-relaxed"
-                  />
-                </div>
-              </ActionForm>
-            </div>
+            <SertifikatBulkImportCard
+              kegiatanId={selectedKegiatan.id}
+              action={bulkImportSertifikatPenerimaAction}
+            />
           </div>
 
           {/* Daftar Peserta */}
